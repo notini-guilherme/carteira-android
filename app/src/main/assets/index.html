@@ -6328,7 +6328,7 @@ function nxOpen(){var o=false;try{o=mktOpen()}catch(e){}return o}
 function nxTtl(k,force){if(force)return 6e4;if(k==='usd'){var wd=new Date().getDay();return wd>=1&&wd<=5?2*6e4:30*6e4}return nxOpen()?3*6e4:30*6e4}
 async function nxFetch(force){
   if(!qhEnv()||NX.busy||(!force&&Date.now()<NX.bk))return 0;
-  var now=Date.now(),due=Object.keys(NXSYM).filter(function(k){var e=NX.ix[k];return !e||now-e.t>nxTtl(k,force)}),i,r,m,p,pv,got=0,qt,lt;
+  var now=Date.now(),BK=NX.bkk||(NX.bkk={}),due=Object.keys(NXSYM).filter(function(k){var e=NX.ix[k];return (force||!(BK[k]>now))&&(!e||now-e.t>nxTtl(k,force))}),i,r,m,p,pv,got=0,qt,lt,bad=0;
   if(!due.length)return 0;
   NX.busy=true;
   try{for(i=0;i<due.length;i++){
@@ -6336,7 +6336,9 @@ async function nxFetch(force){
     r=await nxYahoo(NXSYM[due[i]],due[i]==='usd'?'5d':'1d',due[i]==='usd'?'15m':'5m');
     /* 219: dolar = pregao do cambio (17h de NY ate 17h de NY), igual ao cartao do Dolar no Mercado; fechamento anterior = ultimo preco do pregao anterior */
     var dy7='',bx7=false;if(MH&&r.pts){var ps=MH47.pickSess('BRL=X',r.pts);if(ps){dy7=ps.day;bx7=!!(ps.br&&!ps.cur);r={pts:ps.S,m:Object.assign({},r.m,{chartPreviousClose:ps.pv||r.m.chartPreviousClose})}}}
-    if(!r.pts){NX.bk=Date.now()+5*6e4;break}
+    /* 4.4.1 (225): um que falha nao segura o outro. Antes, sem dados do IBOV (antes das 10h e nos primeiros minutos do pregao)
+       o app parava ali e o DOLAR nao era buscado: ficava com o dado de ontem ate o IBOV ter pontos. Agora espera so aquele. */
+    if(!r.pts){BK[due[i]]=Date.now()+(r.err==='empty'?2:5)*6e4;bad++;continue}
     m=r.m;lt=r.pts[r.pts.length-1][0];p=r.pts[r.pts.length-1][1];qt=+m.regularMarketTime>0?+m.regularMarketTime*1000:0;
     if(+m.regularMarketPrice>0&&(qt>=lt||Date.now()-lt<36e5))p=+m.regularMarketPrice;
     if(bx7)p=r.pts[r.pts.length-1][1];/* 223: fora do pregao do Brasil, o preco e o do fim do pregao */
@@ -6346,7 +6348,7 @@ async function nxFetch(force){
     if(due[i]==='usd'&&!MH){var ss=nxSess(r.pts);if(ss){var inS=ss.D===qhD(new Date())&&Date.now()<=qiAt(ss.D,18,0)+6e4;if(!inS)p=ss.S[ss.S.length-1][1];if(ss.pv>0)pv=ss.pv;pts=ss.S;lt=ss.S[ss.S.length-1][0]}}
     NX.ix[due[i]]={p:p,pv:pv>0?pv:0,c:pv>0?(p/pv-1)*100:null,t:Date.now(),qt:Math.max(qt,lt),pts:nxThin(pts,80),day:dy7||''};got++;
     try{LT.x[due[i]]={p:p,c:pv>0?(p/pv-1)*100:null,t:Date.now()};ltSave()}catch(e){}}}catch(e){}
-  NX.busy=false;if(got){nxSave();try{ltDraw()}catch(e){}}
+  NX.busy=false;if(bad&&!got)NX.bk=Date.now()+6e4;if(got){nxSave();try{ltDraw()}catch(e){}}
   nxPaint();return got}
 /* serie para o grafico padrao (ch.js): {pts:[{p,t,l}],ref,refLb,sess} */
 function nxSeries(k,r){
