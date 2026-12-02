@@ -102,6 +102,24 @@ object Notify {
     private fun dayKey(c: Calendar): String =
         String.format(Locale.US, "%04d%02d%02d", c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
 
+    /** 4.4.1 (230): antes do 1o negocio do dia (cotacoes com ~30 min de atraso) a brapi pode mandar a hora de AGORA
+     *  com o preco e a variacao de ONTEM. Se o fechamento anterior (prev) e o mesmo da ultima leitura de um dia anterior,
+     *  a cotacao ainda e do pregao de ontem: nao conta como "hoje" (nem no aviso de abertura, nem nos alertas de alta/queda). */
+    private var LQ: SharedPreferences? = null
+    private fun fresh(tk: String, q: Quote, now: Calendar): Boolean {
+        if (!sameDay(q.t, now)) return false
+        val sp = LQ ?: return true
+        val today = dayKey(now)
+        val k = "lq_" + tk
+        val a = (sp.getString(k, "") ?: "").split("|")
+        if (a.size == 2 && a[0] != today) {
+            val v0 = a[1].toDoubleOrNull() ?: -1.0
+            if (v0 > 0 && Math.abs(v0 - q.prev) <= v0 * 1e-6) return false
+        }
+        if (a.size != 2 || a[0] != today || (a[1].toDoubleOrNull() ?: -1.0) != q.prev) sp.edit().putString(k, today + "|" + q.prev).apply()
+        return true
+    }
+
     private fun sameDay(ms: Long, ref: Calendar): Boolean {
         if (ms <= 0L) return false
         val c = Calendar.getInstance(SP)
@@ -112,6 +130,7 @@ object Notify {
     /** Executado pelo WorkManager a cada 15 minutos (ou pelo teste). */
     fun tick(ctx: Context, test: Boolean) {
         val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        LQ = sp
         val snap = sp.getString("snap", "") ?: ""
         val now = Calendar.getInstance(SP)
         if (test) {
@@ -351,7 +370,7 @@ object Notify {
                 val qty = row.optDouble(1, 0.0)
                 if (tk.isEmpty() || !(qty > 0)) continue
                 val q = quote(tk) ?: continue
-                if (!sameDay(q.t, now)) continue
+                if (!fresh(tk, q, now)) continue
                 todayN++
                 dayChg += qty * (q.p - q.prev)
                 dayBase += qty * q.prev
@@ -397,7 +416,7 @@ object Notify {
                 val tk = fav.optString(i, "")
                 if (tk.isEmpty()) continue
                 val q = quote(tk) ?: continue
-                if (!sameDay(q.t, now)) continue
+                if (!fresh(tk, q, now)) continue
                 val d = (q.p / q.prev - 1) * 100
                 val b = newBand(sp, "fv_" + tk, day, Math.abs(d), fv, fq)
                 if (b > 0) hits.add(Hit(tk, d, "fv_" + tk, b, q.p))
@@ -552,7 +571,7 @@ object Notify {
             fetched++
             value += qty * q.p
             cost += cst
-            if (test || sameDay(q.t, now)) {
+            if (test || fresh(tk, q, now)) {
                 todayN++
                 dayChg += qty * (q.p - q.prev)
                 dayBase += qty * q.prev
@@ -571,7 +590,7 @@ object Notify {
         val title = String.format(BR, arrT[pick % arrT.size], pct(dayPct))
         val sb = StringBuilder()
         val ib = try { fetch("^BVSP", key) } catch (e: Exception) { null }
-        if (ib != null && ib.prev > 0) {
+        if (ib != null && ib.prev > 0 && (test || fresh("^BVSP", ib, now))) {
             val ip = (ib.p / ib.prev - 1) * 100
             val dif = dayPct - ip
             sb.append("IBOV ").append(pct(ip)).append(": você ficou ")
