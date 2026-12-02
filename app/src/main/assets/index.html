@@ -1610,7 +1610,7 @@ body.dk .fx45b i,[data-theme=dark] .fx45b i{border-color:#e9edf3;box-shadow:0 1p
 #pv42 .pv42t{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .ln46{margin:6px 2px 0;font-size:12.5px}
 /* 4.4.1 (162): Exterior › Simular */
-.exs46o{display:flex;gap:6px}.exs46o .ch{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}.exs46o input{margin:0}
+.exs46o{display:flex;gap:6px;flex-wrap:wrap}.exs46o .ch{min-width:0!important;padding-left:8px!important;padding-right:8px!important;white-space:nowrap}.exs46o .ch{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}.exs46o input{margin:0}
 .exs46r{margin-top:10px}.exs46k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media(max-width:560px){.exs46k{grid-template-columns:minmax(0,1fr)}}
 .exs46k>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}.exs46k b{font-size:18px}
@@ -7487,6 +7487,8 @@ function data(){
   var cl=[clsOf('rv','Bolsa (B3)','#2563eb',A)];
   if(S.on('cr'))cl.push(clsOf('cr','Cripto','#ea580c',C));
   if(S.on('dz'))cl.push(clsOf('dz','Dólar','#10b981',Z&&Z.V>0?Z:null));
+  /* 238: o dolar vale como "hoje" so quando o pregao do real e o de hoje (antes das 9h e no fim de semana e o de outro dia) */
+  if(S.on('dz')){var zc=cl[cl.length-1];if(zc&&zc.dayPct!==null){zc.lb='hoje';try{var zu=window.NX&&NX.ix&&NX.ix.usd,zs=zu&&zu.day,zT=qxSp(Date.now()).d;if(zs&&zs<zT)zc.lb=qxDayLbOf(zs,zT).lb}catch(e){}}}
   var EX=null;if(S.on('ex')&&S.ex&&S.ex.sum){try{EX=S.ex.sum()}catch(e){EX=null}cl.push(clsOf('ex','Exterior','#db2777',EX&&EX.V>0?EX:null))}
   var Y=null;if(S.on('rf')&&S.rfp&&S.rfp.sum){try{Y=S.rfp.sum()}catch(e){Y=null}cl.push(clsOf('rf','Renda fixa','#0891b2',Y&&Y.V>0?Y:null))}
   var T={V:0,cost:0,res:0,real:0,dd:0,base:0,dayPct:null},types={},top=[],ups=[];
@@ -7504,7 +7506,12 @@ function data(){
   return {A:A,C:C,Z:Z,cl:cl,T:T,types:types,top:top,ups:ups}}
 S.data=data;
 S.b3t=function(){try{var q=qxSp(Date.now());if(q.w===0||q.w===6||(typeof nzHolName==='function'&&nzHolName(q.d)))return 'bolsa fechada hoje';if(q.m<600)return 'a bolsa abre às 10:00'}catch(e){}return 'ainda sem negócios hoje'};
-S.sum=function(){var D=data(),o={};o.tt={V:D.T.V,dayPct:D.T.dayPct,dd:D.T.dd};D.cl.forEach(function(c){o[c.id]={V:c.V,dayPct:c.dayPct,dd:c.dd}});return o};
+S.sum=function(){var D=data(),o={};o.tt={V:D.T.V,dayPct:D.T.dayPct,dd:D.T.dd};D.cl.forEach(function(c){o[c.id]={V:c.V,dayPct:c.dayPct,dd:c.dd,lb:c.lb}});return o};
+/* 238: texto do "hoje" do Total: o que entrou e, do que ficou de fora, o porque */
+function usWhy(){try{var o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value});var m=(parseInt(o.hour,10)%24)*60+parseInt(o.minute,10);if(o.weekday!=='Sat'&&o.weekday!=='Sun'&&m<570)return 'a bolsa dos EUA ainda não abriu'}catch(e){}return 'bolsa dos EUA fechada hoje'}
+function joinE(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]}
+function dayTxt(D){var T=D.T,inc=[],sk=[],NM={rv:'ações',cr:'cripto em 24 h',dz:'dólar',ex:'exterior'};D.cl.forEach(function(c){if(c.dayPct===null)return;if(T.skip.indexOf(c.n)>=0)sk.push(c.n+': '+(c.id==='rv'?S.b3t():c.id==='ex'?usWhy():'variação de '+c.lb));else inc.push(NM[c.id]||c.n)});return {inc:joinE(inc),sk:sk.join('; ')}}
+S.dayTxt=dayTxt;
 /* ---------- fotografia diaria do patrimonio (para o grafico de evolucao) ---------- */
 function snapRead(){var o=S.lsGet(SNK,{});return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}}
 var ST=null;
@@ -7548,7 +7555,7 @@ function clsCard(c,T){
   return '<button type="button" class="s3k" data-s3go="'+c.id+'" style="--mc:'+c.c+'" aria-label="Abrir '+esc(c.n)+'"><span class="s3kh"><i></i>'+esc(c.n)+'<em>'+(T.V>0&&c.V>0?pm(c.p)+' do total':'')+'</em></span>'+
     '<b class="s3kv">'+brl(c.V)+'</b>'+
     (has?'<small class="'+U.tn(rs)+'">'+U.arrow(rs)+U.sg(rs)+brl(Math.abs(rs))+(c.resPct!==null?' · '+U.sg(rs)+pm(Math.abs(c.resPct)):'')+' <span class="mu">resultado</span></small>':'<small class="mu">sem lançamentos</small>')+
-    '<small class="'+(c.dayPct!==null?U.tn(c.dd):'mu')+'">'+(c.dayPct!==null?U.arrow(c.dd)+(c.dd!=null&&isFinite(c.dd)&&Math.abs(c.dd)>=0.005?U.sg(c.dd)+brl(Math.abs(c.dd))+' · ':'')+U.pc1(Math.abs(c.dayPct))+' '+(c.id==='cr'?'em 24 h':c.id==='dz'?'no dia':(c.lb||'hoje')):(has?'sem variação do dia':''))+'</small></button>'}
+    '<small class="'+(c.dayPct!==null?U.tn(c.dd):'mu')+'">'+(c.dayPct!==null?U.arrow(c.dd)+(c.dd!=null&&isFinite(c.dd)&&Math.abs(c.dd)>=0.005?U.sg(c.dd)+brl(Math.abs(c.dd))+' · ':'')+U.pc1(Math.abs(c.dayPct))+' '+(c.id==='cr'?'em 24 h':c.id==='dz'?(c.lb&&c.lb!=='hoje'?c.lb:'no dia'):(c.lb||'hoje')):(has?'sem variação do dia':''))+'</small></button>'}
 /* seus ativos agora: preco de mercado (nao o valor da carteira) */
 /* 4.1: minima e maxima do dia de varias fontes (numeros do dia, cotacao da brapi, grafico do dia guardado) */
 var HLK='stox3-hl-v1',HLS={};try{HLS=JSON.parse(localStorage.getItem(HLK)||'{}')||{}}catch(e){HLS={}}
@@ -7570,11 +7577,11 @@ function nowTable(R){var lbl={rv:'b',cr:'crp',dz:'dzp'};
   return '<div class="tw s3now"><table><thead><tr><th>Ativo</th><th>Preço agora</th><th>Variação</th><th>Mín. – máx. do dia</th></tr></thead><tbody>'+R.map(function(r){
     return '<tr data-s3go="'+r.k+':'+lbl[r.k]+'"'+(r.k==='rv'?' data-asset="A:'+esc(r.n)+'"':r.k==='cr'?' data-asset="C:'+esc(r.n)+'"':' data-asset="Z:USD"')+'><td><b>'+esc(r.n)+'</b><small class="mu">'+esc(r.ty)+'</small></td><td class="num">'+pxF(r.px)+(r.lo>0&&r.hi>0?'<small class="mu s3rg">'+pxF(r.lo)+' – '+pxF(r.hi)+'</small>':'')+'</td><td class="num '+(r.d>0?'gn':r.d<0?'rd':'mu')+'">'+(r.d!==null&&isFinite(r.d)?U.arrow(r.d)+U.pc1(Math.abs(r.d)/100)+'<small class="mu"> '+(r.k==='cr'?'24 h':'dia')+'</small>':'—')+'</td><td class="num mu">'+(r.lo>0&&r.hi>0?pxF(r.lo)+' – '+pxF(r.hi):'—')+'</td></tr>'}).join('')+'</tbody></table></div>'}
 R.ttr=function(){
-  var D=data(),T=D.T,h='',E=evo(T);
+  var D=data(),T=D.T,h='',E=evo(T),DT=dayTxt(D);
   var hello='';try{hello=hmHello()}catch(e){}
   var ev=function(x,lb){if(!x)return '';return '<span class="s3ev2"><small class="mu">'+lb+(x.since?' (desde '+x.since+')':'')+'</small><b class="'+U.tn(x.g)+'">'+U.arrow(x.g)+U.sg(x.g)+brl(Math.abs(x.g))+' <em>'+U.sg(x.g)+pm(Math.abs(x.gp))+'</em></b>'+(Math.abs(x.ap)>=0.01?'<small class="mu">'+(x.ap>0?'+ ':'− ')+brl(Math.abs(x.ap))+' de aportes</small>':'')+'</span>'};
   h+='<div class="hmh s3h">'+hello+'<div class="hml">Seu patrimônio total</div><div class="hmv"><b>'+brl(T.V)+'</b>'+(T.dayPct!==null?'<span class="hmp '+U.tn(T.dd)+'">'+U.arrow(T.dd)+U.pc1(Math.abs(T.dayPct))+' hoje</span>':'')+'</div>'+
-    '<div class="mu hmd'+(T.dayPct!==null?(T.dd>0?' hmdg':T.dd<0?' hmdr':''):'')+'" title="Soma do dia: ações no pregão, cripto em 24 h e dólar do dia">'+(T.dayPct!==null?U.sg(T.dd)+brl(Math.abs(T.dd))+' hoje '+(T.skip&&T.skip.length?'(cripto em 24 h e dólar; '+T.skip.join(', ')+': '+S.b3t()+')':'(ações, cripto em 24 h e dólar)'):(T.skip&&T.skip.length&&T.V>0)?T.skip.join(', ')+': '+S.b3t()+(/fechad/.test(S.b3t())?'.':' (as cotações chegam com ~30 min de atraso).'):(T.V>0?'Sem a variação do dia ainda. Toque no botão ↻, no topo.':'Ainda não há lançamentos. Comece pelo módulo da Bolsa, do Cripto ou do Dólar.'))+'</div>'+
+    '<div class="mu hmd'+(T.dayPct!==null?(T.dd>0?' hmdg':T.dd<0?' hmdr':''):'')+'" title="Soma do dia: ações no pregão, cripto em 24 h e dólar do dia">'+(T.dayPct!==null?U.sg(T.dd)+brl(Math.abs(T.dd))+' hoje ('+DT.inc+(DT.sk?'; '+DT.sk:'')+')':(T.skip&&T.skip.length&&T.V>0)?DT.sk+(T.skip.indexOf('Bolsa (B3)')>=0&&!/fechad/.test(S.b3t())?' (as cotações chegam com ~30 min de atraso).':'.'):(T.V>0?'Sem a variação do dia ainda. Toque no botão ↻, no topo.':'Ainda não há lançamentos. Comece pelo módulo da Bolsa, do Cripto ou do Dólar.'))+'</div>'+
     (E.m||E.a?'<div class="s3evo">'+ev(E.m,'Ganho no mês')+ev(E.a,'Ganho no ano')+'</div>':'')+'</div>';
   if(!(T.V>0)){
     h+='<div class="s3k0">'+D.cl.map(function(c){return clsCard(c,T)}).join('')+'</div>';
@@ -12727,9 +12734,9 @@ var K='stox3-layout';
 function get(){try{return localStorage.getItem(K)==='novo'?'novo':'atual'}catch(e){return 'atual'}}
 function set(v){try{localStorage.setItem(K,v)}catch(e){}try{location.reload()}catch(e){apply()}}
 var CSS0=`
-.l2cfg{margin:6px 0 14px;padding:14px;border-radius:18px;border:1px solid var(--bd);background:var(--sf)}
+
 .l2cfg h3{margin:0 0 4px;font-size:16px}.l2cfg p{margin:0 0 10px;font-size:13px;color:var(--mu)}
-.l2opt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.l2opt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.l2pk .l2pkc{display:block;width:100%;margin:10px 0 0;padding:11px;border-radius:14px;border:1px solid var(--bd);background:transparent;color:var(--mu);font:inherit;font-weight:750;cursor:pointer}.l2pk .s3mp{margin-top:calc(90px + env(safe-area-inset-top,0px))}
 .l2opt button{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:8px;border-radius:16px;border:2px solid var(--bd);background:var(--sf);color:var(--tx);font:inherit;font-weight:750;cursor:pointer;text-align:left}
 .l2opt button[aria-pressed=true]{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.18)}
 .l2opt i{display:block;height:58px;border-radius:11px}
@@ -12765,6 +12772,12 @@ html.ly2 #vzb #vzup{background:linear-gradient(135deg,#22d3ee,#10b981)!important
 html.ly2 #vzb #vzmod{width:auto!important;border-radius:999px!important;padding:0 12px 0 10px!important;gap:6px;display:inline-flex!important;align-items:center;background:var(--gx)!important;color:#fff!important;border:0!important;box-shadow:0 0 20px color-mix(in srgb,var(--l2) 55%,transparent)!important}
 html.ly2 #vzb #vzmod .mml{display:inline!important;font-weight:800;font-size:14px;color:#fff!important}
 html.ly2 #vzb .vzbt{gap:8px!important}
+html.ly2 #vzb .vzbt{min-width:0;flex:1 1 auto;justify-content:flex-end}
+html.ly2 #vzb #vzmod{min-width:0!important;flex:0 1 auto!important;max-width:100%}
+html.ly2 #vzb #vzmod .mml{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ly2 #vzb #vzmod>svg{flex:none}
+@media(max-width:420px){html.ly2 #vzb .vzib{width:36px!important;height:36px!important;min-width:36px!important}html.ly2 #vzb .vzbt{gap:6px!important}html.ly2 #vzb #vzmod>svg:first-child{display:none!important}html.ly2 #vzb #vzmod{padding:0 9px 0 12px!important;gap:4px}html.ly2 #vzb #vzmod .mml{font-size:13.5px}}
+@media(max-width:340px){html.ly2 #vzb .vzbr{display:none!important}}
 @media(max-width:600px){html.ly2 #vzb .vzbr .vzwm,html.ly2 #vzb .vzbr b,html.ly2 #vzb .vzbr span:not(:first-child){display:none!important}}
 /* ---------- doca de baixo: so o icone; a aba aberta vira pilula com o nome ---------- */
 html.ly2 #bnav{left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:auto!important;height:64px!important;border-radius:24px!important;background:color-mix(in srgb,var(--sf) 80%,transparent)!important;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--gb)!important;box-shadow:0 14px 40px rgba(0,0,0,.30)!important;padding:0 8px!important;display:flex!important;align-items:center!important;justify-content:space-around!important}
@@ -12781,6 +12794,18 @@ html.ly2 #bnav>button.bnc,html.ly2 #bnav>button.bnc.on{background:none!important
 html.ly2 #bnav .bnc .bnl{display:none!important}
 html.ly2 #bnav .bnc.on .bni{box-shadow:0 0 0 1px var(--gb),0 0 0 6px color-mix(in srgb,var(--l1) 35%,transparent),0 0 30px rgba(139,92,246,.7)!important}
 html.ly2 #bnav .bnc .bni{width:56px!important;height:56px!important;margin-top:-26px;border-radius:50%!important;background:conic-gradient(from 210deg,#22d3ee,#8b5cf6,#f472b6,#22d3ee)!important;border:4px solid var(--bg)!important;box-shadow:0 0 0 1px var(--gb),0 0 26px rgba(139,92,246,.6)!important;color:#fff!important}
+/* 236/237: celular - menu preso no fim da tela (nada rola por baixo) e com o nome de todas as abas */
+@media(max-width:999px){
+ html.ly2 #bnav{left:0!important;right:0!important;bottom:0!important;height:calc(66px + env(safe-area-inset-bottom,0px))!important;padding:0 6px env(safe-area-inset-bottom,0px)!important;border-radius:24px 24px 0 0!important;border-width:1px 0 0!important;background:color-mix(in srgb,var(--sf) 96%,transparent)!important;box-shadow:0 -10px 30px rgba(0,0,0,.28)!important;align-items:stretch!important}
+ html.ly2[data-l2t=light] #bnav{background:color-mix(in srgb,#fff 97%,transparent)!important;box-shadow:0 -8px 26px rgba(40,50,120,.12)!important}
+ html.ly2 #bnav>button{height:66px!important;gap:2px!important;justify-content:center}
+ html.ly2 #bnav>button>svg{width:22px;height:22px;padding:5px 12px}
+ html.ly2 #bnav>button .bnl,html.ly2 #bnav .bnc .bnl{display:block!important;font-size:10.5px!important;font-weight:700;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit!important}
+ html.ly2 #bnav>button.on:not(.bnc) .bnl{font-weight:800;color:var(--l2t)!important}
+ html.ly2 #bnav>button.bnc{justify-content:flex-end;padding-bottom:9px!important}
+ html.ly2 #bnav .bnc.on .bnl{color:var(--l2t)!important;font-weight:800}
+ html.ly2 #bnav .bnc .bni{width:52px!important;height:52px!important;margin-top:-30px;margin-bottom:2px}
+}
 html.ly2 .bmg,html.ly2 #bmg{background:color-mix(in srgb,var(--sf) 88%,transparent)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--gb)!important;border-radius:24px!important;box-shadow:0 20px 50px rgba(0,0,0,.35)!important}
 html.ly2 .bmi{border-radius:16px!important}
 /* ---------- cartoes de vidro ---------- */
@@ -12903,6 +12928,9 @@ html.ly2[data-l2t=light][data-l2m=dz]{--l2t:#047857}
 html.ly2[data-l2t=light][data-l2m=rf]{--l2t:#0f766e}
 html.ly2[data-l2t=light][data-l2m=ex]{--l2t:#be185d}
 html.ly2 .rgb.ok{background:#15803d!important}
+html.ly2 input[type=file]{color:var(--mu);font:inherit;font-size:13px;max-width:100%}
+html.ly2 input[type=file]::file-selector-button{border:0;border-radius:999px;padding:8px 14px;margin-right:10px;background:var(--gx);color:#fff;font:inherit;font-weight:750;cursor:pointer}
+html.ly2 input[type=file]::-webkit-file-upload-button{border:0;border-radius:999px;padding:8px 14px;margin-right:10px;background:var(--gx);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 html.ly2 .ln>.top,html.ly2 .ln>.top label,html.ly2 .ln>.top span,html.ly2 .ln>.top b,html.ly2 .zfh,html.ly2 .zfh label,html.ly2 .zfh span,html.ly2 .zfh b{color:#fff!important}
 html.ly2[data-l2t=light] body[data-mod=cr]{--ac:#a8430a}
 html.ly2 .s3you{background:#0e7490!important}
@@ -12981,24 +13009,46 @@ function heads(){document.querySelectorAll('h2.h2m:not([data-l2h])').forEach(fun
   var s=document.createElement('span');s.className='l2ho';s.setAttribute('aria-hidden','true');s.innerHTML=SV(d,2.1);h.insertBefore(s,h.firstChild)})}
 function spark(){var r=document.getElementById('ttr'),h=r&&r.querySelector('.hmh');if(!h||h.querySelector('.l2sp'))return;var o={};try{o=JSON.parse(localStorage.getItem('stox3-snap-v1')||'{}')}catch(e){}
   var ks=Object.keys(o).sort().slice(-60),v=ks.map(function(k){return +(o[k]&&o[k][0])||0}).filter(function(x){return x>0});if(v.length<3)return;
-  var mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),W=300,H=46,d=mx-mn||1,pt=v.map(function(x,i){return [(i/(v.length-1)*W).toFixed(1),(4+(1-(x-mn)/d)*(H-8)).toFixed(1)]});
+  /* um dia isolado fora da curva (sobe e volta no dia seguinte, com os vizinhos iguais) e foto do dia gravada no meio de uma atualizacao: nao entra no desenho */
+  v=v.map(function(x,i){if(i===0||i===v.length-1)return x;var a=v[i-1],b=v[i+1],m=(a+b)/2;return (Math.abs(a-b)<=m*0.03&&Math.abs(x-m)>m*0.08)?m:x});
+  /* escala com folga minima (6% do valor): variacao pequena nao vira um pico do tamanho do quadro */
+  var mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),W=300,H=46,av=(mn+mx)/2,d=Math.max(mx-mn,av*0.06)||1;mn=Math.min(mn,av-d/2);pt=v.map(function(x,i){return [(i/(v.length-1)*W).toFixed(1),(4+(1-(x-mn)/d)*(H-8)).toFixed(1)]});
   var ln=pt.map(function(q){return q.join(',')}).join(' '),ar='M0,'+H+' L'+pt.map(function(q){return q.join(',')}).join(' L')+' L'+W+','+H+' Z';
   var el=document.createElement('div');el.className='l2sp';el.innerHTML='<small>'+v.length+' dias</small><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="l2spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="'+ar+'" fill="url(#l2spg)"/><polyline points="'+ln+'" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px rgba(255,255,255,.6))"/><circle cx="'+pt[pt.length-1][0]+'" cy="'+pt[pt.length-1][1]+'" r="3.5" fill="#fff"/></svg>';
   var ev=h.querySelector('.s3evo');if(ev)h.insertBefore(el,ev);else h.appendChild(el)}
 function atalhos(){var r=document.getElementById('ttr');if(!r||r.querySelector('.l2at'))return;var g=r.querySelector('.ixs')||r.querySelector('.hmg');if(!g)return;
   var h='<div class="l2at" role="group" aria-label="Ações rápidas"><div class="l2g">'+AT.map(function(a,i){return '<button type="button" class="l2a" data-l2a="'+i+'" style="--a1:'+a[2]+';--a2:'+a[3]+';--ag:'+a[4]+'"><span class="l2i">'+a[0]+'</span><b>'+a[1]+'</b></button>'}).join('')+'</div></div>';
   g.insertAdjacentHTML(g.classList.contains('ixs')?'beforebegin':'afterend',h)}
-document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-l2a]');if(!b)return;var a=AT[+b.dataset.l2a];if(!a)return;
-  try{S32.set(a[5])}catch(x){}setTimeout(function(){var t=document.querySelector('#bnav [data-bt="'+a[6]+'"],#bmg [data-bt="'+a[6]+'"]');if(t)t.click()},60)});
+/* 235: atalho pergunta o modulo (lista so os modulos ligados) */
+var PK=[{t:'Lançar em qual módulo?',l:[['rv','nv','Ações, FIIs, ETFs e BDRs'],['cr','crn','Moedas digitais'],['dz','dzn','Compra e venda de dólar'],['rf','rfn','Caixinhas, CDB, Tesouro'],['ex','exn','Ações e ETFs nos EUA']]},
+ {t:'Proventos de qual módulo?',l:[['tt','ttp','Resumo de todos os proventos'],['rv','p','Dividendos, JCP e rendimentos da Bolsa'],['ex','exv','Dividendos dos EUA']]},
+ {t:'Imposto de qual módulo?',l:[['tt','tti','Resumo do ano, Preciso declarar? e dicas'],['rv','bl','Balanço do mês e DARF'],['cr','crb','Balanço e DARF da cripto'],['ex','exb','Balanço e imposto do exterior'],['dz','dzb','Balanço do dólar'],['rf','rfi','Declarar IR da renda fixa']]},
+ {t:'Mercado de qual módulo?',l:[['tt','ttk','Tudo: ações, cripto, bolsas do mundo, ouro…'],['rv','mk','Ações, FIIs, ETFs e BDRs'],['cr','crm','Moedas digitais'],['dz','dzm','Moedas'],['ex','exm','Bolsas do mundo e ações dos EUA']]}];
+function pkClose(){var m=document.getElementById('l2pk');if(!m||m.hidden)return false;m.hidden=true;document.body.classList.remove('s3mo');return true}
+function pkOpen(i){var P=PK[i];if(!P||!window.S32)return;var M={};(S32.mods||[]).forEach(function(m){M[m.id]=m});
+  var h='<div class="s3mb" data-l2pkx="1"></div><div class="s3mp" tabindex="-1"><div class="s3mh">'+P.t+'</div><div class="s3ml" role="list">'+
+   P.l.filter(function(x){try{return S32.on(x[0])}catch(e){return true}}).map(function(x){var m=M[x[0]]||{n:x[0],c:'#7c3aed'};
+    return '<button type="button" role="listitem" class="s3mi" data-l2go="'+x[0]+'|'+x[1]+'" style="--mc:'+m.c+'"><span class="s3ic">'+(S32.u&&S32.u.svg?S32.u.svg(x[0]):'')+'</span><span class="s3tx"><b>'+m.n+'</b><small>'+x[2]+'</small></span></button>'}).join('')+
+   '</div><button type="button" class="l2pkc" data-l2pkx="1">Cancelar</button></div>';
+  var d=document.getElementById('l2pk');if(!d){d=document.createElement('div');d.id='l2pk';d.className='s3m l2pk';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d)}
+  d.setAttribute('aria-label',P.t);d.innerHTML=h;d.hidden=false;document.body.classList.add('s3mo');var f=d.querySelector('.s3mp');if(f)try{f.focus({preventScroll:true})}catch(e){}}
+function goTab(mod,tab){try{S32.set(mod)}catch(x){}setTimeout(function(){var t=document.querySelector('#bnav [data-bt="'+tab+'"],#bmg [data-bt="'+tab+'"]');if(t)t.click()},60)}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-l2a],[data-l2go],[data-l2pkx]');if(!t)return;
+  if(t.dataset.l2pkx){pkClose();return}
+  if(t.dataset.l2go){var g=t.dataset.l2go.split('|');pkClose();goTab(g[0],g[1]);return}
+  pkOpen(+t.dataset.l2a)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pkClose())e.stopPropagation()},true);
+(function(){var _b=window.__stxBack;window.__stxBack=function(){if(pkClose())return true;return _b?_b.apply(this,arguments):false}})();
 var GN=0;function grad(){document.querySelectorAll('svg.chsv:not([data-l2g])').forEach(function(sv){var a=sv.querySelector('path[fill="currentColor"]');sv.setAttribute('data-l2g','1');if(!a)return;var id='l2g'+(++GN);
   var df=document.createElementNS('http://www.w3.org/2000/svg','defs');df.innerHTML='<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".40"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>';sv.insertBefore(df,sv.firstChild);a.setAttribute('fill','url(#'+id+')');a.removeAttribute('fill-opacity')})}
 function pass(){if(get()!=='novo')return;mod();try{heads()}catch(e){}try{spark()}catch(e){}try{atalhos()}catch(e){}try{grad()}catch(e){}}
 var q=0;new MutationObserver(function(){if(get()!=='novo'||q)return;q=1;requestAnimationFrame(function(){q=0;pass()})}).observe(document.documentElement,{childList:true,subtree:true});
 function cfg(){var c=document.querySelector('.sxp .sxc');if(!c||c.querySelector('.l2cfg'))return;var v=get();
-  var h='<div class="l2cfg" role="group" aria-label="Layout do app"><h3>Layout do app</h3><p>Escolha o visual. As funções e os seus dados são os mesmos nos dois.</p><div class="l2opt">'+
+  var h='<div class="sxsec l2cfg" id="sxly" role="group" aria-label="Layout do app"><div class="cfh">Layout do app</div><p>Escolha o visual. As funções e os seus dados são os mesmos nos dois.</p><div class="l2opt">'+
    '<button type="button" class="l2o1" data-l2set="atual" aria-pressed="'+(v==='atual')+'"><i aria-hidden="true"></i>Atual<small>o visual de sempre</small></button>'+
    '<button type="button" class="l2o2" data-l2set="novo" aria-pressed="'+(v==='novo')+'"><i aria-hidden="true"></i>Novo<small>futurista, mais limpo</small></button></div></div>';
-  var t=c.querySelector('.nytb');if(t)t.insertAdjacentHTML('afterend',h);else c.insertAdjacentHTML('afterbegin',h)}
+  var t=c.querySelector('.nytb');if(t)t.insertAdjacentHTML('afterend',h);else c.insertAdjacentHTML('afterbegin',h);
+  try{if(typeof nySxSum==='function'&&!nySxSum.l2){var o=nySxSum;window.nySxSum=function(id){return id==='sxly'?(get()==='novo'?'novo':'atual'):o(id)};window.nySxSum.l2=1}if(typeof nySxApply==='function')nySxApply()}catch(e){}}
 function ban(){if(get()==='novo')return;var r=document.getElementById('ttr');if(!r||r.querySelector('.l2ban'))return;var d='';try{d=localStorage.getItem('stox3-l2ban')||''}catch(e){}if(d)return;
   r.insertAdjacentHTML('afterbegin','<div class="l2ban" role="note"><div><b>Novo visual do STOX3</b><span>Mais moderno e fácil de ler. Dá para voltar quando quiser (engrenagem › Layout).</span></div><button type="button" class="l2y" data-l2set="novo">Experimentar</button><button type="button" class="l2n" data-l2ban="1" aria-label="Agora não">×</button></div>')}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-l2set],[data-l2ban]');if(!t)return;
@@ -13054,6 +13104,52 @@ var st=document.createElement('style');st.textContent='.ix230{font-weight:600;op
 })();
 
 }}catch(e){try{(window.__bootE=window.__bootE||[]).push('n48d.js: '+(e&&e.message||e))}catch(x){}}
+try{if(!window.__S32SAFE){/* 4.4 (238, 02/12): Exterior com a variacao do dia (R$ e %) no Total e no menu de modulos ("Para onde voce quer ir?").
+   A cotacao (Yahoo) fica guardada aqui (stox3-exq-v1, nao sincroniza) e e buscada de novo a cada 5 min enquanto o app esta aberto.
+   O rotulo segue o pregao dos EUA: "hoje" so quando o pregao de hoje ja comecou; antes disso (ou fim de semana/feriado) vale o
+   pregao anterior e o Exterior fica fora do "hoje" do Total, como a Bolsa (item 230).
+   Menu de modulos: quando a variacao nao e de hoje, aparece o rotulo (ontem, sexta, em 27/11). */
+(function(){
+var S=window.S32;if(!S||!S.ex||!S.ex.sum)return;
+var K='stox3-exq-v1',Q={},B=0,RUN=false;
+try{Q=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){Q={}}
+function sv(){try{localStorage.setItem(K,JSON.stringify(Q))}catch(e){}}
+function nyD(ms){try{var o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms)).forEach(function(p){o[p.type]=p.value});return o.year+'-'+o.month+'-'+o.day}catch(e){return ''}}
+function brD(ms){try{return qxSp(ms).d}catch(e){return nyD(ms)}}
+function pos(){try{var o=S.ex.load(),C=S.ex.calc(o),L=[];Object.keys(C.P).forEach(function(t){var p=C.P[t];if(p.q>0)L.push({t:t,q:p.q,cr:p.cr,px:+o.px[t]||0})});return L}catch(e){return []}}
+function fx(){try{return NX.ix.usd.p||0}catch(e){return 0}}
+async function fetchQ(){if(RUN||typeof qxGet!=='function')return;if(Date.now()-B<5*6e4)return;var L=pos();if(!L.length)return;RUN=true;B=Date.now();var ch=0;
+  for(var i=0;i<L.length;i++){var t=L[i].t;
+    try{var r=await qxGet('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(t)+'?range=1d&interval=30m',15000),
+        m=r&&r.ok&&r.j&&r.j.chart&&r.j.chart.result&&r.j.chart.result[0]&&r.j.chart.result[0].meta;
+      if(m&&+m.regularMarketPrice>0){var pc=+(m.chartPreviousClose>0?m.chartPreviousClose:(m.previousClose||0));
+        Q[t]={p:+m.regularMarketPrice,pc:pc>0?pc:0,tm:+m.regularMarketTime>0?+m.regularMarketTime*1000:0,at:Date.now()};ch++}}catch(e){}}
+  RUN=false;if(!ch)return;sv();
+  try{if(S.cur()==='tt'&&S.refresh)S.refresh()}catch(e){}
+  try{var mm=document.getElementById('s3m');if(mm&&!mm.hidden&&S.menu&&S.menu.open)S.menu.open()}catch(e){}}
+/* soma do Exterior com a variacao do dia */
+var s0=S.ex.sum;
+S.ex.sum=function(){var r=s0.apply(this,arguments);try{day(r)}catch(e){}try{setTimeout(fetchQ,0)}catch(e){}return r};
+function day(r){if(!r)return;var f=fx(),L=pos();if(!(f>0)||!L.length)return;
+  var V=0,dd=0,base=0,n=0,sOld='',T=brD(Date.now());
+  L.forEach(function(x){var q=Q[x.t],px=(q&&q.p>0)?q.p:x.px;
+    V+=px>0?x.q*px*f:x.cr;
+    if(q&&q.p>0&&q.pc>0){dd+=x.q*(q.p-q.pc)*f;base+=x.q*q.pc*f;n++;
+      var sd=q.tm?nyD(q.tm):'';if(sd&&sd<T&&(!sOld||sd<sOld))sOld=sd}});
+  if(V>0)r.V=V;r.res=r.V-(r.cost||0);r.resPct=r.cost>0?r.res/r.cost:null;
+  if(n&&base>0){r.dd=dd;r.dayPct=dd/base;var lb=sOld&&typeof qxDayLbOf==='function'?qxDayLbOf(sOld,T):{lb:'hoje',old:false,s:T};r.dl={lb:lb.lb,dm:lb.dm||'',old:!!lb.old,s:lb.s||T}}}
+/* menu de modulos: rotulo quando a variacao nao e de hoje */
+function lbl(){var m=document.getElementById('s3m');if(!m||m.hidden)return;
+  var need=[].slice.call(m.querySelectorAll('.s3mi[data-s3mod]')).filter(function(b){var i=b.querySelector('.s3vl i');return i&&!i.querySelector('.l2dl')});if(!need.length)return;
+  var X={};try{X=S.sum()||{}}catch(e){return}
+  need.forEach(function(b){var x=X[b.dataset.s3mod],i=b.querySelector('.s3vl i');if(!x||!i||i.querySelector('.l2dl'))return;
+    var lb=x.lb||'',id=b.dataset.s3mod;if(id==='cr'){lb='24 h'}else if(!lb||lb==='no dia')lb='hoje';
+    i.insertAdjacentHTML('beforeend','<small class="l2dl"> '+lb+'</small>')})}
+(function at(){var m=document.getElementById('s3m');if(!m)return setTimeout(at,1500);new MutationObserver(function(){lbl()}).observe(m,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})})();
+var st=document.createElement('style');st.textContent='.s3vl i .l2dl{font-size:.86em;font-style:normal;font-weight:700;opacity:.85}';document.head.appendChild(st);
+})();
+
+}}catch(e){try{(window.__bootE=window.__bootE||[]).push('n48e.js: '+(e&&e.message||e))}catch(x){}}
 addLine();$('#pd').value=new Date().toISOString().slice(0,10);setTimeout(function(){window.__bootOK=1},0);$("#dt").value=new Date().toISOString().slice(0,10);
 render();
 </script>
