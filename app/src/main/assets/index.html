@@ -7495,7 +7495,9 @@ function data(){
   var T={V:0,cost:0,res:0,real:0,dd:0,base:0,dayPct:null},types={},top=[],ups=[];
   /* 4.4.1 (230): "hoje" do Total so soma o que e de hoje (acoes com a variacao de ONTEM, antes do 1o negocio do dia, ficam de fora) */
   T.skip=[];cl.forEach(function(c){T.V+=c.V;T.cost+=c.cost;T.res+=c.res;T.real+=c.real;if(c.dayPct!==null){if(c.lb&&c.lb!=='hoje'&&!/24 h/.test(c.lb)){T.skip.push(c.n);return}T.dd+=c.dd;T.base+=c.base}});
-  T.resPct=T.cost>0?T.res/T.cost:null;T.dayPct=T.base>0?T.dd/T.base:null;
+  T.resPct=T.cost>0?T.res/T.cost:null;
+  /* 242: % do dia sobre o patrimonio total (antes era so sobre as classes que entraram: com a Bolsa de fora antes das 10h, o Total mostrava a % da cripto) */
+  T.dayPct=T.base>0?(T.V-T.dd>0?T.dd/(T.V-T.dd):T.dd/T.base):null;
   cl.forEach(function(c){c.p=T.V>0?c.V/T.V:0});
   var aOld=!!(A&&A.dl&&A.dl.old);
   if(A)A.items.forEach(function(a){var t=typeOf(a.n);types[t]=(types[t]||0)+a.val;top.push({n:a.n,v:a.val,c:'rv',day:(a.dchg!=null&&!aOld)?a.day:null});if(!aOld&&a.day!==null&&a.day!==undefined&&a.dchg!=null)ups.push({n:a.n,d:a.day,m:'rv',px:a.px})});
@@ -12773,16 +12775,19 @@ html.ly2 #vzb #vzup{background:linear-gradient(135deg,#22d3ee,#10b981)!important
 html.ly2 #vzb #vzmod{width:auto!important;border-radius:999px!important;padding:0 12px 0 10px!important;gap:6px;display:inline-flex!important;align-items:center;background:var(--gx)!important;color:#fff!important;border:0!important;box-shadow:0 0 20px color-mix(in srgb,var(--l2) 55%,transparent)!important}
 html.ly2 #vzb #vzmod .mml{display:inline!important;font-weight:800;font-size:14px;color:#fff!important}
 html.ly2 #vzb .vzbt{gap:8px!important}
-html.ly2 #vzb .vzbt{min-width:0;flex:1 1 auto;justify-content:flex-end}
-html.ly2 #vzb #vzmod{min-width:0!important;flex:0 1 auto!important;max-width:100%}
-html.ly2 #vzb #vzmod .mml{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.ly2 #vzb #vzmod>svg{flex:none}
-html.ly2 #vzb .vzbt{flex:0 1 auto;margin-left:auto}
-html.ly2 #vzb .vzbr{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0!important;height:36px;overflow:hidden;padding:0!important}
-html.ly2 #vzb .vzbr::before{content:"";width:0;height:36px;flex:none}
-html.ly2 #vzb .vzbr .vzlg{display:none!important}
-html.ly2 #vzb .vzbr span.vzwm.vzwm{display:block!important;height:36px!important;line-height:36px!important;font-size:14.5px!important;font-weight:850!important;letter-spacing:.01em!important;color:var(--tx)!important;white-space:nowrap;margin:0!important;padding:0!important}
-html.ly2 #vzb .vzbr span.vzwm.vzwm em{font-style:normal;color:var(--l2t)}
+/* 233/239/241: topo do celular (no computador o topo fica como antes: simbolo + STOX3 e o letreiro largo) */
+@media(max-width:999px){
+ html.ly2 #vzb .vzbt{min-width:0;flex:1 1 auto;justify-content:flex-end}
+ html.ly2 #vzb #vzmod{min-width:0!important;flex:0 1 auto!important;max-width:100%}
+ html.ly2 #vzb #vzmod .mml{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ html.ly2 #vzb #vzmod>svg{flex:none}
+ html.ly2 #vzb .vzbt{flex:0 1 auto;margin-left:auto}
+ html.ly2 #vzb .vzbr{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0!important;height:36px;overflow:hidden;padding:0!important}
+ html.ly2 #vzb .vzbr::before{content:"";width:0;height:36px;flex:none}
+ html.ly2 #vzb .vzbr .vzlg{display:none!important}
+ html.ly2 #vzb .vzbr span.vzwm.vzwm{display:block!important;height:36px!important;line-height:36px!important;font-size:14.5px!important;font-weight:850!important;letter-spacing:.01em!important;color:var(--tx)!important;white-space:nowrap;margin:0!important;padding:0!important}
+ html.ly2 #vzb .vzbr span.vzwm.vzwm em{font-style:normal;color:var(--l2t)}
+}
 @media(max-width:420px){html.ly2 #vzb .vzib{width:36px!important;height:36px!important;min-width:36px!important}html.ly2 #vzb .vzbt{gap:6px!important}html.ly2 #vzb #vzmod>svg:first-child{display:none!important}html.ly2 #vzb #vzmod{padding:0 9px 0 10px!important;gap:3px!important}html.ly2 #vzb #vzmod .mml{font-size:13px!important}}
 
 @media(max-width:600px){html.ly2 #vzb .vzbr .vzwm,html.ly2 #vzb .vzbr b,html.ly2 #vzb .vzbr span:not(:first-child){display:none!important}}
@@ -12888,6 +12893,7 @@ html.ly2 .ixc .ixn{letter-spacing:.12em;font-size:11px}
 html.ly2 .hmch{border-radius:18px!important}
 /* ---------- acoes rapidas (Resumo do Total) ---------- */
 .l2at{display:none}
+.colb.colg+h2+.colb:not(.colg){display:none!important}
 html:not(.ly2) .l2at{display:block;margin:12px 0 4px}
 html:not(.ly2) .l2g{display:grid;grid-template-columns:repeat(4,minmax(0,120px));justify-content:space-between;gap:6px}
 html:not(.ly2) .l2a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
@@ -12988,13 +12994,17 @@ html.ly2 .sxsec{background:var(--gl)!important;border:1px solid var(--gb)!import
  html.ly2 #bnav .bnc .bni{margin-top:0}
  html.ly2 body{padding-bottom:30px!important}
  html.ly2 main{padding-left:112px!important}
- html.ly2 #ttr.on{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:18px;align-items:start}
+ html.ly2 #ttr.on{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:18px;align-items:start}
  html.ly2 #ttr.on>*{grid-column:1/-1}
  html.ly2 #ttr.on>.hmh{grid-column:1;grid-row:1}
  html.ly2 #ttr.on>.l2at{grid-column:1;grid-row:2}
  html.ly2 #ttr.on>.ixs{grid-column:1/-1;grid-row:3}
- html.ly2 #ttr.on>.hmg{grid-column:2;grid-row:1/span 3;margin-top:0!important}
- html.ly2 .l2g{grid-template-columns:repeat(4,minmax(0,120px));justify-content:space-between}
+ html.ly2 #ttr.on>.hmg{grid-column:2;grid-row:1/span 2;margin-top:0!important}
+ html.ly2 .l2g{grid-template-columns:repeat(4,minmax(0,1fr));justify-content:stretch;gap:12px}
+ html.ly2 .l2a{flex-direction:row!important;justify-content:flex-start;gap:12px!important;padding:10px 12px!important;border-radius:18px!important;background:var(--gl)!important;border:1px solid var(--gb)!important;box-shadow:var(--gsh)}
+ html.ly2 .l2a .l2i{width:42px!important;height:42px!important;border-radius:14px!important;flex:none}
+ html.ly2 .l2a b{font-size:13.5px!important;text-align:left!important}
+ html.ly2 .l2a:hover{border-color:color-mix(in srgb,var(--l2) 45%,var(--gb))!important}
 }
 `;
 function css(){if(document.getElementById('l2css'))return;var s=document.createElement('style');s.id='l2css';s.textContent=CSS0+CSS;(document.head||document.documentElement).appendChild(s)}
