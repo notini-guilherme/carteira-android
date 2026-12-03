@@ -7420,7 +7420,8 @@ async function upRun(){var m=cur();
 /* ---------- botao do topo + painel do menu ---------- */
 function totals(){var o={};try{if(window.S32&&S32.sum)o=S32.sum()||{}}catch(e){o={}}return o}
 function btnSync(){var b=$s('#vzmod');if(!b)return;var m=modOf(cur());
-  b.innerHTML=svg(m.id)+'<span class="mml">'+esc(m.n)+'</span><svg class="mmc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var nv=false;try{nv=localStorage.getItem('stox3-layout')==='novo'}catch(e){}
+  b.innerHTML=svg(m.id)+'<span class="mml">'+esc(nv&&m.id==='rv'?'Bolsa':m.n)+'</span><svg class="mmc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   b.setAttribute('aria-label','Trocar de módulo. Agora: '+m.n);b.title='Trocar de módulo (agora: '+m.n+')';b.style.setProperty('--mc',m.c);b.setAttribute('aria-haspopup','dialog')}
 function menuHtml(){var T=totals(),c=cur(),h='<div class="s3mh">Para onde você quer ir?</div><div class="s3ml" role="list">';
   MODS.forEach(function(m){if(!on(m.id))return;var x=T[m.id],has=x&&x.V>0;
@@ -12777,12 +12778,13 @@ html.ly2 #vzb #vzmod{min-width:0!important;flex:0 1 auto!important;max-width:100
 html.ly2 #vzb #vzmod .mml{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.ly2 #vzb #vzmod>svg{flex:none}
 html.ly2 #vzb .vzbt{flex:0 1 auto;margin-left:auto}
-html.ly2 #vzb .vzbr{flex:1 1 0;min-width:32px;display:flex;flex-wrap:wrap;align-items:center;gap:0 5px!important;height:36px;overflow:hidden;padding:0!important}
-html.ly2 #vzb .vzbr .vzlg{flex:none;margin:2px 0}
-html.ly2 #vzb .vzbr span.vzwm.vzwm{display:block!important;height:36px!important;line-height:36px!important;font-size:12.5px!important;font-weight:850!important;letter-spacing:0!important;color:var(--tx)!important;white-space:nowrap;margin:0!important;padding:0!important}
+html.ly2 #vzb .vzbr{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0!important;height:36px;overflow:hidden;padding:0!important}
+html.ly2 #vzb .vzbr::before{content:"";width:0;height:36px;flex:none}
+html.ly2 #vzb .vzbr .vzlg{display:none!important}
+html.ly2 #vzb .vzbr span.vzwm.vzwm{display:block!important;height:36px!important;line-height:36px!important;font-size:14.5px!important;font-weight:850!important;letter-spacing:.01em!important;color:var(--tx)!important;white-space:nowrap;margin:0!important;padding:0!important}
 html.ly2 #vzb .vzbr span.vzwm.vzwm em{font-style:normal;color:var(--l2t)}
-@media(max-width:420px){html.ly2 #vzb .vzib{width:36px!important;height:36px!important;min-width:36px!important}html.ly2 #vzb .vzbt{gap:6px!important}html.ly2 #vzb #vzmod>svg:first-child{display:none!important}html.ly2 #vzb #vzmod{padding:0 9px 0 12px!important;gap:4px}html.ly2 #vzb #vzmod .mml{font-size:13.5px}}
-@media(max-width:340px){html.ly2 #vzb .vzbr{display:none!important}}
+@media(max-width:420px){html.ly2 #vzb .vzib{width:36px!important;height:36px!important;min-width:36px!important}html.ly2 #vzb .vzbt{gap:6px!important}html.ly2 #vzb #vzmod>svg:first-child{display:none!important}html.ly2 #vzb #vzmod{padding:0 9px 0 10px!important;gap:3px!important}html.ly2 #vzb #vzmod .mml{font-size:13px!important}}
+
 @media(max-width:600px){html.ly2 #vzb .vzbr .vzwm,html.ly2 #vzb .vzbr b,html.ly2 #vzb .vzbr span:not(:first-child){display:none!important}}
 /* ---------- doca de baixo: so o icone; a aba aberta vira pilula com o nome ---------- */
 html.ly2 #bnav{left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:auto!important;height:64px!important;border-radius:24px!important;background:color-mix(in srgb,var(--sf) 80%,transparent)!important;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--gb)!important;box-shadow:0 14px 40px rgba(0,0,0,.30)!important;padding:0 8px!important;display:flex!important;align-items:center!important;justify-content:space-around!important}
