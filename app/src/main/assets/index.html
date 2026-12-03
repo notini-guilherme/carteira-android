@@ -12776,6 +12776,11 @@ html.ly2 #vzb .vzbt{min-width:0;flex:1 1 auto;justify-content:flex-end}
 html.ly2 #vzb #vzmod{min-width:0!important;flex:0 1 auto!important;max-width:100%}
 html.ly2 #vzb #vzmod .mml{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.ly2 #vzb #vzmod>svg{flex:none}
+html.ly2 #vzb .vzbt{flex:0 1 auto;margin-left:auto}
+html.ly2 #vzb .vzbr{flex:1 1 0;min-width:32px;display:flex;flex-wrap:wrap;align-items:center;gap:0 5px!important;height:36px;overflow:hidden;padding:0!important}
+html.ly2 #vzb .vzbr .vzlg{flex:none;margin:2px 0}
+html.ly2 #vzb .vzbr span.vzwm.vzwm{display:block!important;height:36px!important;line-height:36px!important;font-size:12.5px!important;font-weight:850!important;letter-spacing:0!important;color:var(--tx)!important;white-space:nowrap;margin:0!important;padding:0!important}
+html.ly2 #vzb .vzbr span.vzwm.vzwm em{font-style:normal;color:var(--l2t)}
 @media(max-width:420px){html.ly2 #vzb .vzib{width:36px!important;height:36px!important;min-width:36px!important}html.ly2 #vzb .vzbt{gap:6px!important}html.ly2 #vzb #vzmod>svg:first-child{display:none!important}html.ly2 #vzb #vzmod{padding:0 9px 0 12px!important;gap:4px}html.ly2 #vzb #vzmod .mml{font-size:13.5px}}
 @media(max-width:340px){html.ly2 #vzb .vzbr{display:none!important}}
 @media(max-width:600px){html.ly2 #vzb .vzbr .vzwm,html.ly2 #vzb .vzbr b,html.ly2 #vzb .vzbr span:not(:first-child){display:none!important}}
@@ -12881,6 +12886,13 @@ html.ly2 .ixc .ixn{letter-spacing:.12em;font-size:11px}
 html.ly2 .hmch{border-radius:18px!important}
 /* ---------- acoes rapidas (Resumo do Total) ---------- */
 .l2at{display:none}
+html:not(.ly2) .l2at{display:block;margin:12px 0 4px}
+html:not(.ly2) .l2g{display:grid;grid-template-columns:repeat(4,minmax(0,120px));justify-content:space-between;gap:6px}
+html:not(.ly2) .l2a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+html:not(.ly2) .l2a .l2i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 6px 14px var(--ag)}
+html:not(.ly2) .l2a .l2i svg{width:22px;height:22px}
+html:not(.ly2) .l2a b{font-size:12px;font-weight:750;text-align:center;line-height:1.15}
+html:not(.ly2) .l2a:focus-visible .l2i{outline:2px solid currentColor;outline-offset:2px}
 html.ly2 .l2at{display:block;margin:14px 0 6px}
 html.ly2 .l2g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 html.ly2 .l2a{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;color:var(--tx);font:inherit;cursor:pointer}
@@ -13041,8 +13053,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pkClose())e
 (function(){var _b=window.__stxBack;window.__stxBack=function(){if(pkClose())return true;return _b?_b.apply(this,arguments):false}})();
 var GN=0;function grad(){document.querySelectorAll('svg.chsv:not([data-l2g])').forEach(function(sv){var a=sv.querySelector('path[fill="currentColor"]');sv.setAttribute('data-l2g','1');if(!a)return;var id='l2g'+(++GN);
   var df=document.createElementNS('http://www.w3.org/2000/svg','defs');df.innerHTML='<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".40"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>';sv.insertBefore(df,sv.firstChild);a.setAttribute('fill','url(#'+id+')');a.removeAttribute('fill-opacity')})}
-function pass(){if(get()!=='novo')return;mod();try{heads()}catch(e){}try{spark()}catch(e){}try{atalhos()}catch(e){}try{grad()}catch(e){}}
-var q=0;new MutationObserver(function(){if(get()!=='novo'||q)return;q=1;requestAnimationFrame(function(){q=0;pass()})}).observe(document.documentElement,{childList:true,subtree:true});
+function pass(){try{atalhos()}catch(e){}if(get()!=='novo')return;mod();try{heads()}catch(e){}try{spark()}catch(e){}try{atalhos()}catch(e){}try{grad()}catch(e){}}
+var q=0;new MutationObserver(function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;pass()})}).observe(document.documentElement,{childList:true,subtree:true});
 function cfg(){var c=document.querySelector('.sxp .sxc');if(!c||c.querySelector('.l2cfg'))return;var v=get();
   var h='<div class="sxsec l2cfg" id="sxly" role="group" aria-label="Layout do app"><div class="cfh">Layout do app</div><p>Escolha o visual. As funções e os seus dados são os mesmos nos dois.</p><div class="l2opt">'+
    '<button type="button" class="l2o1" data-l2set="atual" aria-pressed="'+(v==='atual')+'"><i aria-hidden="true"></i>Atual<small>o visual de sempre</small></button>'+
