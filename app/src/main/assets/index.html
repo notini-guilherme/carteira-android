@@ -2043,6 +2043,10 @@ try{document.documentElement.classList.add('dsk')}catch(e){}
 <div class="row" style="margin-top:8px"><button class="btn sm" id="cp" style="margin:0">Copiar backup</button><button class="btn sm" id="rs" style="margin:0">Restaurar</button></div>
 <div class="mu" id="bm"></div>
 </details></div>
+<div class='sxsec' id='sxxls'><details>
+<summary>Planilha em Excel</summary>
+<div id='xlsw'></div>
+</details></div>
 <div class='sxsec sxab'><div class='sxabh'><svg class='vzlg' viewBox='0 0 64 64' aria-hidden='true'><use href='#stlogo'/></svg><div><b class='sxabn'>STOX<em>3</em></b><div class='mu' id='sxver'>versão 4.3 · 18/11/2026</div></div></div>
 <p class='mu'>Seus lançamentos e preferências ficam neste aparelho e, com o login do Google ligado, também no seu Google Drive. O STOX3 ajuda a acompanhar a carteira e a preparar a declaração, mas não é recomendação de investimento: confira sempre os números com a corretora e a Receita.</p>
 <p class='mu'><b>Confira o imposto.</b> As regras de IR, principalmente as de cripto, mudam com frequência e o app pode estar desatualizado. Confirme na Receita Federal ou com um contador antes de pagar ou declarar.</p>
@@ -13294,6 +13298,246 @@ var st=document.createElement('style');st.textContent='.mkpw{position:relative}.
 })();
 
 }}catch(e){try{(window.__bootE=window.__bootE||[]).push('n48f.js: '+(e&&e.message||e))}catch(x){}}
+try{if(!window.__S32SAFE){/* ===================== v4.5: planilha em Excel (Acoes, Cripto, Proventos, Dolar, Exterior, Renda fixa e Resumo)
+   no mesmo modelo da planilha antiga do Guilherme. Botao em Engrenagem > Planilha em Excel e copia automatica no Google Drive
+   (sempre por cima do MESMO arquivo, que pode ser movido para qualquer pasta do Drive). ===================== */
+(function(){
+var XK='stox3-xls-v1',XFN='STOX3 - Planilha.xlsx',XMIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',$i=function(id){return document.getElementById(id)},XB=false,XMSG='';
+function xst(){var o=null;try{o=JSON.parse(localStorage.getItem(XK)||'null')}catch(e){}return o&&typeof o==='object'?o:{}}
+function xsv(o){try{localStorage.setItem(XK,JSON.stringify(o))}catch(e){}}
+function p2(n){return (n<10?'0':'')+n}
+function stamp(t){var d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' às '+p2(d.getHours())+':'+p2(d.getMinutes())}
+
+/* ---------- zip (arquivos guardados sem compressao: simples e aceito pelo Excel) ---------- */
+var CRCT=null;
+function crc32(b){if(!CRCT){CRCT=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0}}var x=0xFFFFFFFF;for(var i=0;i<b.length;i++)x=CRCT[(x^b[i])&255]^(x>>>8);return (x^0xFFFFFFFF)>>>0}
+function u8(s){return new TextEncoder().encode(s)}
+function cat(a){var n=0;a.forEach(function(x){n+=x.length});var o=new Uint8Array(n),p=0;a.forEach(function(x){o.set(x,p);p+=x.length});return o}
+function zip(files){var parts=[],cen=[],off=0,d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  files.forEach(function(f){var nm=u8(f.n),b=f.d,c=crc32(b),h=new Uint8Array(30+nm.length),v=new DataView(h.buffer);
+    v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x0800,true);v.setUint16(10,tm,true);v.setUint16(12,dt,true);v.setUint32(14,c,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,nm.length,true);h.set(nm,30);
+    parts.push(h,b);
+    var e=new Uint8Array(46+nm.length),w=new DataView(e.buffer);
+    w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x0800,true);w.setUint16(12,tm,true);w.setUint16(14,dt,true);w.setUint32(16,c,true);w.setUint32(20,b.length,true);w.setUint32(24,b.length,true);w.setUint16(28,nm.length,true);w.setUint32(42,off,true);e.set(nm,46);
+    cen.push(e);off+=h.length+b.length});
+  var cd=cat(cen),end=new Uint8Array(22),x=new DataView(end.buffer);
+  x.setUint32(0,0x06054b50,true);x.setUint16(8,files.length,true);x.setUint16(10,files.length,true);x.setUint32(12,cd.length,true);x.setUint32(16,off,true);
+  return cat(parts.concat([cd,end]))}
+
+/* ---------- estilos ---------- */
+var NF={date:'dd/mm/yy',money:'"R$" #,##0.00;[Red]-"R$" #,##0.00',usd:'"US$" #,##0.00;[Red]-"US$" #,##0.00',num:'#,##0.00;[Red]-#,##0.00',qty:'#,##0.########;[Red]-#,##0.########',px:'#,##0.00######',pm:'#,##0.00##',pct:'0.00%'};
+function Sty(){this.fonts=['<font><sz val="10"/><name val="Arial"/></font>'];this.fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'];this.nfs=[];this.xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];this.map={}}
+Sty.prototype.add=function(L,x){var i=L.indexOf(x);if(i<0){L.push(x);i=L.length-1}return i};
+Sty.prototype.id=function(s){s=s||{};var k=[s.b?1:0,s.fc||'',s.bg||'',s.nf||'',s.al||'',s.sz||''].join('|');if(this.map[k]!==undefined)return this.map[k];
+  var fo=this.add(this.fonts,'<font>'+(s.b?'<b/>':'')+'<sz val="'+(s.sz||10)+'"/>'+(s.fc?'<color rgb="FF'+s.fc+'"/>':'')+'<name val="Arial"/></font>'),
+      fi=s.bg?this.add(this.fills,'<fill><patternFill patternType="solid"><fgColor rgb="FF'+s.bg+'"/><bgColor indexed="64"/></patternFill></fill>'):0,
+      nf=s.nf&&NF[s.nf]?164+this.add(this.nfs,NF[s.nf]):0,
+      al=s.al||(s.nf?'right':'center');
+  this.xfs.push('<xf numFmtId="'+nf+'" fontId="'+fo+'" fillId="'+fi+'" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="'+al+'" vertical="center"'+(s.wr?' wrapText="1"':'')+'/></xf>');
+  return this.map[k]=this.xfs.length-1};
+Sty.prototype.xml=function(){var bd='<left style="thin"><color rgb="FFD0D0D0"/></left><right style="thin"><color rgb="FFD0D0D0"/></right><top style="thin"><color rgb="FFD0D0D0"/></top><bottom style="thin"><color rgb="FFD0D0D0"/></bottom><diagonal/>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    (this.nfs.length?'<numFmts count="'+this.nfs.length+'">'+this.nfs.map(function(f,i){return '<numFmt numFmtId="'+(164+i)+'" formatCode="'+xe(f)+'"/>'}).join('')+'</numFmts>':'')+
+    '<fonts count="'+this.fonts.length+'">'+this.fonts.join('')+'</fonts><fills count="'+this.fills.length+'">'+this.fills.join('')+'</fills>'+
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>'+bd+'</border></borders>'+
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+this.xfs.length+'">'+this.xfs.join('')+'</cellXfs>'+
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'};
+function xe(s){return String(s==null?'':s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function col(n){var s='';n++;while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function serial(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));if(!m)return null;return (Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5}
+function mix(a,b){var o={};[a,b].forEach(function(x){if(x)for(var k in x)o[k]=x[k]});return o}
+
+/* uma aba: cols=[{h,w,hc(cor do cabecalho),ht(cor do texto do cabecalho),s(estilo das celulas)}], rows=[[valor ou {v,s}]], opt={filter,pre:[linhas de titulo]} */
+function sheet(S,cols,rows,opt){opt=opt||{};var x=[],r=0,pre=opt.pre||[];
+  pre.forEach(function(p){r++;x.push('<row r="'+r+'"'+(p.ht?' ht="'+p.ht+'" customHeight="1"':'')+'>'+cellXml(S,0,r,p.v,p.s)+'</row>')});
+  var hr=++r;x.push('<row r="'+hr+'" ht="44" customHeight="1">'+cols.map(function(c,i){return cellXml(S,i,hr,c.h,{b:1,bg:c.hc||'3BA0D9',fc:c.ht||'FFFFFF',al:'center',wr:1})}).join('')+'</row>');
+  rows.forEach(function(row){r++;if(row&&row.title){x.push('<row r="'+r+'" ht="20" customHeight="1">'+cellXml(S,0,r,row.title,{b:1,sz:11,al:'left'})+'</row>');return}
+    x.push('<row r="'+r+'">'+cols.map(function(c,i){var v=row[i],st=c.s||{};if(v&&typeof v==='object'&&!(v instanceof Date)){st=mix(st,v.s);v=v.v}return cellXml(S,i,r,v,st)}).join('')+'</row>')});
+  var last=col(cols.length-1);
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"'+(opt.tab?' tabSelected="1"':'')+'><pane ySplit="'+hr+'" topLeftCell="A'+(hr+1)+'" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A'+(hr+1)+'" sqref="A'+(hr+1)+'"/></sheetView></sheetViews>'+
+    '<sheetFormatPr defaultRowHeight="15"/><cols>'+cols.map(function(c,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(c.w||12)+'" customWidth="1"/>'}).join('')+'</cols>'+
+    '<sheetData>'+x.join('')+'</sheetData>'+(opt.filter!==false&&rows.length?'<autoFilter ref="A'+hr+':'+last+r+'"/>':'')+
+    '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>'}
+function cellXml(S,i,r,v,st){st=st||{};var ref=col(i)+r;
+  if(v===null||v===undefined||v===''||(typeof v==='number'&&!isFinite(v)))return '<c r="'+ref+'" s="'+S.id(st)+'"/>';
+  if(st.nf==='date'){var n=serial(v);if(n===null)return '<c r="'+ref+'" s="'+S.id(mix(st,{nf:''}))+'" t="inlineStr"><is><t>'+xe(v)+'</t></is></c>';return '<c r="'+ref+'" s="'+S.id(st)+'"><v>'+n+'</v></c>'}
+  if(typeof v==='number')return '<c r="'+ref+'" s="'+S.id(st)+'"><v>'+(Math.round(v*1e10)/1e10)+'</v></c>';
+  return '<c r="'+ref+'" s="'+S.id(st)+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'}
+
+/* ---------- cores (as da planilha antiga) ---------- */
+var C={az:'3BA0D9',rx:'8E3A99',lj:'F7931E',am:'FFFF00',pe:'F4B183',ci:'9E9E9E',lr:'F26B21',mg:'FF00FF',vd:'2E9E5B'};
+var B={rx:'EBD3F0',am:'FFFF99',pe:'FCE4D6',sim:'F8D7DA',atv:'C6EFCE',cp:'DDF3FC',vd:'FCE4D6',ac:'F6D6F7',fi:'CCF2FF',ou:'FFF2CC',cr:'D9F2D0'};
+var T={sim:'E0262A',atv:'2E7D32',cp:'1E88E5',vd:'E0262A',ac:'9C27B0',fi:'0070C0',ou:'B7791F',cr:'2E7D32',br:'F26B21',neg:'E0262A',pos:'1F3FD8',nota:'C00000'};
+function vend(sim){return sim==='ERRO'?{v:'ERRO',s:{bg:B.sim,fc:T.sim,b:1}}:sim?{v:'SIM',s:{bg:B.sim,fc:T.sim,b:1}}:{v:'ATIVO',s:{bg:B.atv,fc:T.atv,b:1}}}
+function opCell(t){var v=t==='VENDA'||t==='PERMUTA'||t==='RESGATE';return {v:t,s:{bg:v?B.vd:B.cp,fc:v?T.vd:T.cp,b:1}}}
+function qtyCell(q){return {v:q,s:{fc:q<0?T.neg:T.pos,b:1,nf:'qty'}}}
+function ymd(t){var d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+
+/* ---------- Acoes ---------- */
+function tipoA(r){var k='ACAO';try{k=kindOf(r)}catch(e){}return k==='FII'?{v:"FII's",s:{bg:B.fi,fc:T.fi,b:1}}:k==='OUTROS'?{v:'ETF/BDR',s:{bg:B.ou,fc:T.ou,b:1}}:{v:'AÇÃO',s:{bg:B.ac,fc:T.ac,b:1}}}
+function shAcoes(S){var L=(typeof ops!=='undefined'&&Array.isArray(ops))?ops:[],R=calc(L),endK={},nv={},nt={},rows=[];
+  R.closed.forEach(function(c){endK[c.ticker+'|'+c.broker+'|'+c.n]=c.end});
+  var key=function(r){return r.nota?r.broker+'|'+r.date+'|'+r.nota:'#'+r.id};
+  var tot=function(r){var g=(+r.qty||0)*(+r.price||0),f=+r.fee||0;return r.type==='COMPRA'?g+f:r.type==='VENDA'?-(g-f):0};
+  R.rows.forEach(function(r){if(r.type==='EVENTO')return;var k=key(r);nv[k]=(nv[k]||0)+(+r.qty||0)*(+r.price||0);nt[k]=(nt[k]||0)+tot(r)});
+  R.rows.forEach(function(r){if(r.type==='EVENTO')return;var k=key(r),g=(+r.qty||0)*(+r.price||0),end=r.err?'':endK[r.ticker+'|'+r.broker+'|'+r.cycle]||'',sgn=r.type==='VENDA'||r.type==='TRANSF'?-1:1;
+    rows.push([r.date,end||null,vend(r.err?'ERRO':!!end),r.nota?{v:/^\d+$/.test(r.nota)?+r.nota:r.nota,s:{fc:T.nota,b:1}}:null,opCell(r.type),r.ticker,r.cycle?r.cycle+'x':null,tipoA(r),r.type==='TRANSF'?r.broker+' → '+(r.to||''):r.broker,qtyCell(sgn*(+r.qty||0)),+r.price||null,
+      +r.f1||0,+r.f2||0,+r.f3||0,(+r.f1||0)+(+r.f2||0)+(+r.f3||0),+r.fee||0,g,nv[k]>0?g/nv[k]:null,tot(r),nt[k],r.avg>0?r.avg:null,r.type==='VENDA'&&typeof r.profit==='number'?r.profit:null,r.type==='VENDA'?(r.dt?'SIM':'NÃO'):null,r.err||null])});
+  var cols=[{h:'DATA OPERAÇÃO',w:11,s:{nf:'date',al:'center'}},{h:'DATA ALIENAÇÃO',w:12,hc:C.rx,s:{nf:'date',al:'center',bg:B.rx}},{h:'VENDEU TODA POSIÇÃO?',w:12,hc:C.lj},{h:'Nº NOTA',w:12},{h:'OPERAÇÃO',w:11},{h:'CÓDIGO',w:10,s:{b:1}},{h:'POSIÇÃO REINICIADA',w:11,hc:C.lj},{h:'TIPO',w:9},{h:'CORRETORA',w:13,s:{fc:T.br,b:1}},{h:'COTAS',w:11},
+    {h:'PREÇO',w:11,hc:C.am,ht:'000000',s:{nf:'pm',bg:B.am,b:1}},{h:'Tx Liq.',w:9,hc:C.ci,s:{nf:'num'}},{h:'Tx Emol.',w:9,hc:C.ci,s:{nf:'num'}},{h:'Corretagem e outros',w:11,hc:C.ci,s:{nf:'num'}},{h:'TAXA TOTAL',w:9,hc:C.lr,s:{nf:'num'}},{h:'TAXA PROPORCIONAL',w:13,hc:C.lr,s:{nf:'num'}},{h:'CUSTO',w:12,s:{nf:'num'}},{h:'% DA COMPRA',w:9,s:{nf:'pct'}},{h:'TOTAL',w:14,s:{nf:'money'}},{h:'TOTAL NOTA',w:14,hc:C.mg,s:{nf:'money'}},
+    {h:'PREÇO MÉDIO',w:11,hc:C.vd,s:{nf:'pm'}},{h:'RESULTADO DA VENDA',w:13,hc:C.vd,s:{nf:'money',b:1}},{h:'DAY TRADE',w:9,hc:C.vd},{h:'AVISO',w:28,hc:C.ci,s:{al:'left'}}];
+  return {n:'Ações',x:sheet(S,cols,rows)}}
+
+/* ---------- Cripto ---------- */
+function shCripto(S){var X=window.CRX;if(!X||!X.get)return null;var CR=X.get(),ops=Array.isArray(CR.ops)?CR.ops:[],K=X.calc(ops),pos={},cyc={},rows=[],endC={};
+  var pool=function(c){return pos[c]||(pos[c]={q:0,n:0})};
+  /* ciclos de cada moeda (posicao reiniciada / vendeu toda a posicao), na mesma ordem do calculo do app */
+  K.order.forEach(function(o){var r=K.rows[o.id];if(!r||r.err)return;var p=pool(o.coin),q=+o.qty||0;
+    if(o.type==='COMPRA'||o.type==='RECEB'){if(p.q<=1e-12){p.q=0;p.n++}p.q+=q;cyc[o.id]={n:p.n}}
+    else{var q0=p.q;cyc[o.id]={n:p.n};p.q-=Math.min(q,p.q);if(p.q<1e-9||(p.q<1e-5&&p.q<q0*2e-3)){p.q=0;endC[o.coin+'|'+p.n]=o.date}
+      if(o.type==='PERMUTA'&&o.coin2){var p2_=pool(o.coin2);if(p2_.q<=1e-12){p2_.q=0;p2_.n++}p2_.q+=(+o.qty2||0);cyc[o.id].n2=p2_.n}}});
+  K.order.forEach(function(o){var r=K.rows[o.id]||{},c=cyc[o.id]||{},end=c.n?endC[o.coin+'|'+c.n]||'':'',t=+o.total||0,f=+o.fee||0,q=+o.qty||0,usd=o.cur==='USD',
+      sgn=o.type==='VENDA'||o.type==='PERMUTA'?-1:1,tt=o.type==='COMPRA'?t+f:o.type==='RECEB'?t:-(t-f),lab=o.type==='RECEB'?(o.mode==='REND'?'RECEBIDO (RENDA)':'RECEBIDO'):o.type;
+    rows.push([o.date,end||null,vend(r.err?'ERRO':!!end),o.note||null,opCell(lab),o.coin,c.n?c.n+'x':null,usd?'USD':'BRL',o.type==='PERMUTA'?o.coin2:null,o.type==='PERMUTA'?qtyCell(+o.qty2||0):null,o.type==='PERMUTA'&&c.n2?c.n2+'x':null,
+      {v:'CRIPTO',s:{bg:B.cr,fc:T.cr,b:1}},o.where||null,o.reg==='EX'?'EXTERIOR':'BRASIL',qtyCell(sgn*q),usd&&q>0&&+o.tu>0?+o.tu/q:null,q>0&&t>0?t/q:null,usd?+o.fx||null:null,usd?+o.tu||null:null,f||0,tt,r.avg>0?r.avg:null,typeof r.gain==='number'?r.gain:null,r.err||null])});
+  var cols=[{h:'DATA OPERAÇÃO',w:11,s:{nf:'date',al:'center'}},{h:'DATA ALIENAÇÃO',w:12,hc:C.rx,s:{nf:'date',al:'center',bg:B.rx}},{h:'VENDEU TODA POSIÇÃO?',w:12,hc:C.lj},{h:'Nº NOTA / OBS.',w:14},{h:'OPERAÇÃO',w:12},{h:'CÓDIGO',w:9,s:{b:1}},{h:'POSIÇÃO REINICIADA',w:11,hc:C.lj},{h:'MOEDA DO VALOR',w:9},
+    {h:'CÓDIGO FINAL (PERMUTA)',w:11,hc:C.pe,ht:'000000',s:{bg:B.pe}},{h:'COTAS RECEBIDAS',w:13,hc:C.pe,ht:'000000',s:{bg:B.pe}},{h:'POSIÇÃO REINICIADA (FINAL)',w:11,hc:C.pe,ht:'000000',s:{bg:B.pe}},
+    {h:'TIPO',w:9},{h:'CORRETORA',w:13,s:{fc:T.cr,b:1}},{h:'REGRA DO IR',w:10},{h:'COTAS',w:16},{h:'PREÇO (US$)',w:12,hc:C.am,ht:'000000',s:{nf:'px',bg:B.am,b:1}},{h:'PREÇO (R$)',w:12,hc:C.am,ht:'000000',s:{nf:'px',bg:B.am,b:1}},{h:'DÓLAR DATA COMPRA',w:10,hc:C.pe,ht:'000000',s:{nf:'num',bg:B.pe}},{h:'TOTAL (US$)',w:12,s:{nf:'usd'}},
+    {h:'TAXA TOTAL (R$)',w:10,hc:C.lr,s:{nf:'num'}},{h:'TOTAL (R$)',w:14,s:{nf:'money'}},{h:'PREÇO MÉDIO (R$)',w:12,hc:C.vd,s:{nf:'px'}},{h:'RESULTADO (R$)',w:13,hc:C.vd,s:{nf:'money',b:1}},{h:'AVISO',w:28,hc:C.ci,s:{al:'left'}}];
+  return {n:'Cripto',x:sheet(S,cols,rows)}}
+
+/* ---------- Proventos ---------- */
+function shProv(S){var L=(typeof prov!=='undefined'&&Array.isArray(prov))?prov.slice():[];L.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.id-b.id});
+  var nm=function(p){var k=p.kind;try{k=pkind(p)}catch(e){}return k==='RENDFII'?'Rendimento (FII)':(typeof KN!=='undefined'&&KN[k])||k||''};
+  var rows=L.map(function(p){var g=(+p.unit||0)*(+p.qty||0),r=+p.ret||0;return [p.date,p.ticker,p.broker||null,nm(p),+p.unit||0,+p.qty||0,g,r,g-r]});
+  var cols=[{h:'DATA PAGAMENTO',w:11,s:{nf:'date',al:'center'}},{h:'CÓDIGO',w:10,s:{b:1}},{h:'CORRETORA',w:13,s:{fc:T.br,b:1}},{h:'TIPO',w:16},{h:'VALOR POR COTA',w:12,hc:C.am,ht:'000000',s:{nf:'px',bg:B.am}},{h:'COTAS',w:10,s:{nf:'qty'}},{h:'VALOR BRUTO',w:13,s:{nf:'money'}},{h:'IR RETIDO',w:11,hc:C.lr,s:{nf:'money'}},{h:'VALOR LÍQUIDO',w:13,hc:C.vd,s:{nf:'money',b:1}}];
+  return {n:'Proventos',x:sheet(S,cols,rows)}}
+
+/* ---------- Dolar ---------- */
+function shDolar(S){var D=window.S32&&S32.dz;if(!D||!D.load)return null;var o=D.load(),K=D.calc(o.ops),rows=[];
+  var way=function(k){try{var w=D.wayOf(k);return w&&w.n||k}catch(e){return k}};
+  K.rows.slice().forEach(function(r){var v=r.type==='VENDA';rows.push([r.date,opCell(r.type),r.where,v?null:(r.way?way(r.way):null),qtyCell((v?-1:1)*(+r.usd||0)),+r.rate||null,+r.brl||0,+r.iof||0,+r.fee||0,r.nota||null,r.note||null,v&&r.avg>0?r.avg:null,v&&typeof r.gain==='number'?r.gain:null,r.err||null])});
+  var cols=[{h:'DATA',w:11,s:{nf:'date',al:'center'}},{h:'OPERAÇÃO',w:11},{h:'ONDE',w:14,s:{fc:T.br,b:1}},{h:'FORMA',w:30,s:{al:'left'}},{h:'US$',w:12},{h:'COTAÇÃO (R$)',w:11,hc:C.am,ht:'000000',s:{nf:'px',bg:B.am}},{h:'TOTAL (R$)',w:13,s:{nf:'money'}},{h:'IOF (R$)',w:10,hc:C.lr,s:{nf:'num'}},{h:'TARIFA (R$)',w:10,hc:C.lr,s:{nf:'num'}},{h:'Nº NOTA',w:11},{h:'OBSERVAÇÃO',w:22,s:{al:'left'}},{h:'CUSTO MÉDIO (R$ por US$)',w:13,hc:C.vd,s:{nf:'px'}},{h:'RESULTADO (R$)',w:13,hc:C.vd,s:{nf:'money',b:1}},{h:'AVISO',w:28,hc:C.ci,s:{al:'left'}}];
+  return {n:'Dólar',x:sheet(S,cols,rows)}}
+
+/* ---------- Exterior ---------- */
+function shExt(S){var E=window.S32&&S32.ex;if(!E||!E.load)return null;var L=E.load().ops.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.id-b.id}),rows=[];
+  L.forEach(function(x){var d=x.type==='DIV',v=x.type==='VENDA',q=+x.q||0,p=+x.p||0,f=+x.fee||0,fx=+x.fx||0,tu=d?(+x.v||0):v?-(q*p-f):q*p+f;
+    rows.push([x.date,opCell(d?'DIVIDENDO':x.type),x.tk,x.br||null,d?null:qtyCell((v?-1:1)*q),d?null:p,d?null:f,tu,fx||null,fx?tu*fx:null,d?+x.ir||0:null])});
+  var cols=[{h:'DATA',w:11,s:{nf:'date',al:'center'}},{h:'OPERAÇÃO',w:12},{h:'CÓDIGO',w:9,s:{b:1}},{h:'CORRETORA',w:13,s:{fc:T.br,b:1}},{h:'COTAS',w:11},{h:'PREÇO (US$)',w:11,hc:C.am,ht:'000000',s:{nf:'px',bg:B.am}},{h:'TAXA (US$)',w:10,hc:C.lr,s:{nf:'num'}},{h:'TOTAL (US$)',w:13,s:{nf:'usd'}},{h:'DÓLAR DO DIA',w:10,hc:C.pe,ht:'000000',s:{nf:'num',bg:B.pe}},{h:'TOTAL (R$)',w:13,s:{nf:'money'}},{h:'IR RETIDO NOS EUA (US$)',w:12,hc:C.lr,s:{nf:'usd'}}];
+  return {n:'Exterior',x:sheet(S,cols,rows)}}
+
+/* ---------- Renda fixa ---------- */
+var RFK={cdb:'CDB / caixinha',tesouro:'Tesouro Direto',lci:'LCI',lca:'LCA',deb:'Debênture / CRI / CRA',outro:'Outro'},RFM={ap:'APLICAÇÃO',rs:'RESGATE',sd:'SALDO INFORMADO'};
+function rfIdx(it){return it.idx==='pre'?'Pré '+(+it.pre||0).toLocaleString('pt-BR')+'% a.a.':(+it.pct||100).toLocaleString('pt-BR')+'% do '+(String(it.idx||'cdi').toUpperCase())}
+function shRF(S){var F=window.S32&&S32.rfp;if(!F||!F.load)return null;var rows=[];
+  F.load().items.forEach(function(it){(it.mv||[]).slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).forEach(function(m){var rs=m.t==='rs';
+    rows.push([m.d,it.nm,it.bank||null,RFK[it.kind]||it.kind||null,rfIdx(it),it.venc||null,{v:RFM[m.t]||m.t,s:{bg:rs?B.vd:m.t==='sd'?B.am:B.cp,fc:rs?T.vd:m.t==='sd'?'000000':T.cp,b:1}},(rs?-1:1)*(+m.v||0)])})});
+  rows.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0});
+  var cols=[{h:'DATA',w:11,s:{nf:'date',al:'center'}},{h:'INVESTIMENTO',w:22,s:{al:'left',b:1}},{h:'BANCO',w:13,s:{fc:T.br,b:1}},{h:'TIPO',w:16},{h:'RENTABILIDADE',w:16},{h:'VENCIMENTO',w:11,s:{nf:'date',al:'center'}},{h:'MOVIMENTO',w:15},{h:'VALOR (R$)',w:14,s:{nf:'money',b:1}}];
+  return {n:'Renda fixa',x:sheet(S,cols,rows)}}
+
+/* ---------- Resumo (posicoes de hoje) ---------- */
+function shResumo(S){var rows=[],now=Date.now(),q=(typeof quotes!=='undefined'&&quotes)||{};
+  var add=function(r){rows.push(r)};
+  try{var R=calc(typeof ops!=='undefined'?ops:[]);if(R.open.length){add({title:'Ações, FIIs, ETFs e BDRs'});
+    R.open.slice().sort(function(a,b){return a.ticker<b.ticker?-1:a.ticker>b.ticker?1:0}).forEach(function(c){var pm=c.buyQty>0?c.buyCost/c.buyQty:0,cu=pm*c.qty,px=+q[c.ticker]||0,v=px>0?px*c.qty:null;
+      add(['Bolsa',c.ticker,c.broker,c.qty,pm,cu,px||null,v,v!=null?v-cu:null,v!=null&&cu>0?v/cu-1:null])})}}catch(e){}
+  try{var X=window.CRX;if(X&&X.get){var CR=X.get(),P=X.calc(CR.ops||[]).pools,ks=Object.keys(P).filter(function(c){return P[c].qty>1e-9}).sort();if(ks.length){add({title:'Cripto'});
+    ks.forEach(function(c){var p=P[c],pm=p.cost/p.qty,px=+(CR.px||{})[c]||0,v=px>0?px*p.qty:null;add(['Cripto',c,'',p.qty,pm,p.cost,px||null,v,v!=null?v-p.cost:null,v!=null&&p.cost>0?v/p.cost-1:null])})}}}catch(e){}
+  try{var D=S32.dz,o=D.load(),K=D.calc(o.ops),fx=D.fx(),ks2=Object.keys(K.P).filter(function(k){return K.P[k].q>1e-6});if(ks2.length){add({title:'Dólar'});
+    ks2.forEach(function(k){var p=K.P[k],pm=p.cost/p.q,v=fx&&fx.p>0?fx.p*p.q:null;add(['Dólar','US$',p.n,p.q,pm,p.cost,fx&&fx.p||null,v,v!=null?v-p.cost:null,v!=null&&p.cost>0?v/p.cost-1:null])})}}catch(e){}
+  try{var E=S32.ex,eo=E.load(),EC=E.calc(eo),f2=0;try{f2=NX.ix.usd.p||0}catch(x){}var ks3=Object.keys(EC.P).filter(function(t){return EC.P[t].q>0}).sort();if(ks3.length){add({title:'Exterior (valores em R$, pelo dólar de hoje)'});
+    ks3.forEach(function(t){var p=EC.P[t],px=+eo.px[t]||0,v=px>0&&f2>0?px*p.q*f2:null;add(['Exterior',t,Object.keys(p.br||{}).join(', '),p.q,p.q>0?p.cr/p.q:null,p.cr,px>0&&f2>0?px*f2:null,v,v!=null?v-p.cr:null,v!=null&&p.cr>0?v/p.cr-1:null])})}}catch(e){}
+  try{var F=S32.rfp,its=F.load().items;if(its.length){add({title:'Renda fixa (saldo estimado pelo app)'});
+    its.forEach(function(it){var r=F.run(it);if(!(r.bal>0.004)&&!(r.inv>0))return;add(['Renda fixa',it.nm,it.bank||'',null,null,r.cost,null,r.bal,r.bal-r.cost,r.cost>0?r.bal/r.cost-1:null])})}}catch(e){}
+  var cols=[{h:'MÓDULO',w:11},{h:'ATIVO',w:20,s:{b:1,al:'left'}},{h:'CORRETORA / ONDE',w:16,s:{fc:T.br,b:1}},{h:'QUANTIDADE',w:16,s:{nf:'qty'}},{h:'PREÇO MÉDIO',w:13,hc:C.am,ht:'000000',s:{nf:'px',bg:B.am}},{h:'CUSTO (R$)',w:14,s:{nf:'money'}},{h:'PREÇO ATUAL',w:13,hc:C.am,ht:'000000',s:{nf:'px',bg:B.am}},{h:'VALOR ATUAL (R$)',w:15,s:{nf:'money',b:1}},{h:'RESULTADO (R$)',w:14,hc:C.vd,s:{nf:'money',b:1}},{h:'RESULTADO (%)',w:13,hc:C.vd,s:{nf:'pct'}}];
+  return {n:'Resumo',x:sheet(S,cols,rows,{filter:false,tab:true,pre:[{v:'STOX3 · posições em '+stamp(now)+'. As abas seguintes têm todos os lançamentos, no modelo da planilha.',s:{b:1,sz:12,al:'left'},ht:22}]})}}
+
+/* ---------- o arquivo ---------- */
+function build(){var S=new Sty(),sh=[];
+  [shResumo,shAcoes,shCripto,shProv,shDolar,shExt,shRF].forEach(function(f){var r=null;try{r=f(S)}catch(e){try{(window.__bootE=window.__bootE||[]).push('n49x '+f.name+': '+(e&&e.message||e))}catch(x){}}if(r)sh.push(r)});
+  var F=[],ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+    sh.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join('')+'<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+  var iso=new Date().toISOString().slice(0,19)+'Z';
+  F.push({n:'[Content_Types].xml',d:u8(ct)});
+  F.push({n:'_rels/.rels',d:u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>')});
+  F.push({n:'docProps/core.xml',d:u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>STOX3 - Planilha</dc:title><dc:creator>STOX3</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">'+iso+'</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">'+iso+'</dcterms:modified></cp:coreProperties>')});
+  F.push({n:'xl/workbook.xml',d:u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+
+    sh.map(function(s,i){return '<sheet name="'+xe(s.n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets>'+
+    '<definedNames>'+sh.map(function(s,i){var m=/<autoFilter ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/.exec(s.x);return m?'<definedName name="_xlnm._FilterDatabase" localSheetId="'+i+'" hidden="1">\''+xe(s.n)+'\'!$'+m[1]+'$'+m[2]+':$'+m[3]+'$'+m[4]+'</definedName>':''}).join('')+'</definedNames></workbook>')});
+  F.push({n:'xl/_rels/workbook.xml.rels',d:u8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sh.map(function(s,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId'+(sh.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')});
+  sh.forEach(function(s,i){F.push({n:'xl/worksheets/sheet'+(i+1)+'.xml',d:u8(s.x)})});
+  F.push({n:'xl/styles.xml',d:u8(S.xml())});
+  return zip(F)}
+function b64(b){var s='',k=0x8000;for(var i=0;i<b.length;i+=k)s+=String.fromCharCode.apply(null,b.subarray(i,i+k));return btoa(s)}
+
+/* ---------- baixar no aparelho ---------- */
+function fileName(){var d=new Date();return 'STOX3 - Planilha '+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.xlsx'}
+function download(){var b,nm=fileName();try{b=build()}catch(e){return 'Não consegui montar a planilha ('+(e&&e.message||e)+').'}
+  if(window.AndroidFiles&&typeof window.AndroidFiles.saveFile==='function'){var er='';try{er=window.AndroidFiles.saveFile(nm,XMIME,b64(b))}catch(e){er=String(e)}return er===''?'Planilha salva como "'+nm+'" na pasta Downloads do celular.':'Não consegui salvar ('+er+').'}
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:XMIME}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+  return 'Planilha "'+nm+'" baixada (pasta Downloads, a menos que o navegador tenha perguntado onde salvar).'}
+
+/* ---------- Google Drive: sempre o mesmo arquivo ---------- */
+function req(method,url,hd,body){/* body: Uint8Array ou texto */
+  hd=hd||{};
+  if(window.AndroidHttp&&typeof window.AndroidHttp.requestB64==='function')return new Promise(function(res){var id='h'+(++QXN),tm=setTimeout(function(){if(QXNC[id]){delete QXNC[id];res({err:'timeout'})}},90000);
+    QXNC[id]=function(r){clearTimeout(tm);res(r)};try{window.AndroidHttp.requestB64(id,method,url,JSON.stringify(hd),body==null?'':b64(typeof body==='string'?u8(body):body))}catch(e){clearTimeout(tm);delete QXNC[id];res({err:'net'})}});
+  if(typeof fetch!=='function')return Promise.resolve({err:'net'});
+  var o={method:method,headers:hd};if(body!=null&&method!=='GET')o.body=typeof body==='string'?body:new Blob([body]);
+  return fetch(url,o).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return {status:r.status,ok:!!r.ok,j:j,tx:t}})}).catch(function(){return {err:'net'}})}
+async function api(method,url,hd,body){var t=await gdToken(),r=await req(method,url,Object.assign({},hd||{},{Authorization:'Bearer '+t}),body);
+  if(r.status===401){ST.at='';ST.exp=0;gdSave();t=await gdToken();r=await req(method,url,Object.assign({},hd||{},{Authorization:'Bearer '+t}),body)}
+  return r}
+async function find(){var r=await api('GET','https://www.googleapis.com/drive/v3/files?orderBy='+encodeURIComponent('modifiedTime desc')+'&pageSize=5&fields='+encodeURIComponent('files(id)')+'&q='+encodeURIComponent("name='"+XFN+"' and trashed=false"));
+  if(r.ok&&r.j&&Array.isArray(r.j.files)&&r.j.files[0])return String(r.j.files[0].id);return ''}
+async function create(b){var bd='stoxx'+Date.now().toString(36),meta=JSON.stringify({name:XFN,mimeType:XMIME,description:'Cópia automática dos seus lançamentos do STOX3 (Ações, Cripto, Proventos, Dólar, Exterior e Renda fixa). O app atualiza este mesmo arquivo; pode mover para outra pasta do Drive.'});
+  var body=cat([u8('--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+bd+'\r\nContent-Type: '+XMIME+'\r\n\r\n'),b,u8('\r\n--'+bd+'--\r\n')]);
+  var r=await api('POST','https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{'Content-Type':'multipart/related; boundary='+bd},body);
+  if(r.ok&&r.j&&r.j.id)return String(r.j.id);throw {code:r.err||'http',st:r.status}}
+/* atualizar o conteudo do mesmo arquivo: PUT da API v2 (o Android nao faz PATCH) */
+async function update(id,b){var r=await api('PUT','https://www.googleapis.com/upload/drive/v2/files/'+encodeURIComponent(id)+'?uploadType=media',{'Content-Type':XMIME},b);
+  if(r.ok)return true;if(r.status===404)return false;throw {code:r.err||'http',st:r.status}}
+function fp(){var s='';try{s+=JSON.stringify(typeof ops!=='undefined'?ops:[])+JSON.stringify(typeof prov!=='undefined'?prov:[])}catch(e){}
+  try{s+=JSON.stringify(window.CRX.get().ops)}catch(e){}try{s+=JSON.stringify(S32.dz.load().ops)}catch(e){}try{s+=JSON.stringify(S32.ex.load().ops)}catch(e){}try{s+=JSON.stringify(S32.rfp.load().items)}catch(e){}
+  var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+'.'+s.length}
+function on(){try{return !!(ST&&ST.rt)}catch(e){return false}}
+async function upload(manual){if(XB)return;if(!on()){XMSG='Para guardar a cópia no Google Drive, conecte o Google em Engrenagem › Google.';paint();return}
+  XB=true;XMSG=manual?'Enviando a planilha para o Google Drive…':'';paint();var o=xst(),f=fp();
+  try{var b=build(),id=o.id||'';
+    if(!id)id=await find();
+    var ok=id?await update(id,b):false;
+    if(!ok){id=await find();if(id&&id!==o.id)ok=await update(id,b);if(!ok)id=await create(b)}
+    o.id=id;o.t=Date.now();o.fp=f;o.err='';xsv(o);XMSG=manual?'Planilha salva no Google Drive.':''}
+  catch(e){var c=e&&e.code;o.err=c==='login'?'login':(e&&e.st)||c||'erro';o.te=Date.now();xsv(o);
+    XMSG=c==='login'?'A sessão do Google expirou. Entre de novo em Engrenagem › Google.':c==='net'||c==='timeout'?'Sem internet agora. Tento de novo mais tarde.':'O Google não aceitou o envio da planilha agora ('+(e&&e.st||c||'erro')+'). Tento de novo mais tarde.'}
+  XB=false;paint()}
+/* automatico: com o Google conectado, depois de mudar algum lancamento (espera 5 min sem mudancas) e, no minimo, 1 vez por dia */
+var LF='',LFT=0;
+function auto(){if(!on()||XB)return;try{if(GD.busy)return;if(typeof gdIdle==='function'&&!gdIdle())return}catch(e){}
+  var o=xst(),f=fp(),now=Date.now();if(f!==LF){LF=f;LFT=now}
+  if(o.te&&now-o.te<30*6e4)return;
+  if((f!==o.fp&&now-LFT>=5*6e4)||now-(o.t||0)>=24*36e5)upload(false)}
+setInterval(auto,60000);setTimeout(auto,45000);
+
+/* ---------- Engrenagem > Planilha em Excel ---------- */
+function html(){var o=xst(),g=on(),h='<p class="mu">Uma planilha com tudo o que está no app, no modelo da sua planilha antiga: abas <b>Resumo</b>, <b>Ações</b>, <b>Cripto</b>, <b>Proventos</b>, <b>Dólar</b>, <b>Exterior</b> e <b>Renda fixa</b>. Abre no Excel ou no Google Planilhas, mesmo sem o STOX3.</p>'+
+  '<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><button class="btn sm" type="button" id="xlsdl" style="margin:0">Baixar planilha (Excel)</button><button class="btn sm" type="button" id="xlsup" style="margin:0"'+(g&&!XB?'':' disabled')+'>Salvar no Google Drive agora</button></div>';
+  h+='<div class="mu" style="margin-top:8px">'+(g?(o.t?'<b>Cópia no Google Drive:</b> atualizada em '+stamp(o.t)+'. ':'<b>Cópia no Google Drive:</b> ainda não enviada. ')+'O app atualiza sozinho depois que você lança algo e pelo menos 1 vez por dia, sempre no <b>mesmo arquivo</b> ("'+XFN+'"). Na primeira vez ele aparece em Meu Drive: arraste para a pasta que quiser (ex.: "17 - STOX3") e o app continua atualizando lá.'
+    :'<b>Cópia automática no Google Drive:</b> conecte o Google em Engrenagem › Google e a planilha passa a ser guardada e atualizada sozinha no seu Drive.')+'</div>';
+  h+='<div class="mu kst" id="xlsst" role="status">'+(XMSG?esc(XMSG):'')+'</div>';return h}
+function paint(){var w=$i('xlsw');if(!w)return;var h=html();if(w.__h!==h){w.__h=h;w.innerHTML=h}}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+  if(t.closest('#xlsdl')){XMSG='Montando a planilha…';paint();setTimeout(function(){XMSG=download();paint()},30);return}
+  if(t.closest('#xlsup')){upload(true);return}
+  if(t.closest('#vzgear,#vzav,summary'))setTimeout(paint,80)});
+setTimeout(paint,600);setInterval(function(){var w=$i('xlsw');if(w&&w.offsetParent)paint()},15000);
+window.XLS49={build:build,download:download,upload:upload,fp:fp,st:xst};
+})();
+
+}}catch(e){try{(window.__bootE=window.__bootE||[]).push('n49x.js: '+(e&&e.message||e))}catch(x){}}
 addLine();$('#pd').value=new Date().toISOString().slice(0,10);setTimeout(function(){window.__bootOK=1},0);$("#dt").value=new Date().toISOString().slice(0,10);
 render();
 </script>

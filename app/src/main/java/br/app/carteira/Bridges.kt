@@ -196,10 +196,72 @@ class HttpBridge(private val web: WebView) {
             web.post { web.evaluateJavascript(js, null) }
         }
     }
+
+    /** v4.5: igual ao request, mas o corpo vem em base64 (arquivo binario, ex.: a planilha .xlsx) e aceita PUT (atualizar o mesmo arquivo no Drive). */
+    @JavascriptInterface
+    fun requestB64(id: String, method: String, url: String, headers: String, payloadB64: String) {
+        pool.execute {
+            var status = 0
+            var body = ""
+            try {
+                val u = URL(url)
+                val m = method.uppercase()
+                if (u.protocol == "https" && u.host in googleHosts && (m == "GET" || m == "POST" || m == "PUT" || m == "DELETE")) {
+                    val c = u.openConnection() as HttpURLConnection
+                    c.requestMethod = m
+                    c.connectTimeout = 15000
+                    c.readTimeout = 90000
+                    c.setRequestProperty("Accept", "application/json")
+                    c.setRequestProperty("User-Agent", "CarteiraApp/1.0")
+                    val hj = JSONObject(headers)
+                    val names = hj.keys()
+                    while (names.hasNext()) {
+                        val n = names.next()
+                        if (n.lowercase() in googleHeaders) c.setRequestProperty(n, hj.getString(n))
+                    }
+                    if (m == "POST" || m == "PUT") {
+                        val bytes = if (payloadB64.isEmpty()) ByteArray(0) else android.util.Base64.decode(payloadB64, android.util.Base64.DEFAULT)
+                        c.doOutput = true
+                        c.setFixedLengthStreamingMode(bytes.size)
+                        c.outputStream.use { it.write(bytes) }
+                    }
+                    status = c.responseCode
+                    val stream = if (status in 200..299) c.inputStream else c.errorStream
+                    body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+                    c.disconnect()
+                }
+            } catch (e: Exception) {
+                status = 0
+                body = ""
+            }
+            val js = "window.__qxDone(" + JSONObject.quote(id) + "," + status + "," + JSONObject.quote(body) + ")"
+            web.post { web.evaluateJavascript(js, null) }
+        }
+    }
 }
 
 /** Salva o arquivo de backup na pasta Downloads do celular. Devolve "" se deu certo, ou o motivo do erro. */
 class FilesBridge(private val ctx: Context) {
+
+    /** v4.5: salva um arquivo binario (base64) na pasta Downloads, ex.: a planilha em Excel. Devolve "" se deu certo. */
+    @JavascriptInterface
+    fun saveFile(name: String, mime: String, b64: String): String {
+        return try {
+            val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, name)
+                put(MediaStore.Downloads.MIME_TYPE, mime)
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            }
+            val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: return "nao foi possivel criar o arquivo"
+            val out = ctx.contentResolver.openOutputStream(uri) ?: return "nao foi possivel gravar"
+            out.use { it.write(bytes) }
+            ""
+        } catch (e: Exception) {
+            e.message ?: "erro"
+        }
+    }
 
     @JavascriptInterface
     fun saveText(name: String, text: String): String {
