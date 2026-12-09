@@ -2035,7 +2035,7 @@ try{document.documentElement.classList.add('dsk')}catch(e){}
 <div id='cfqs'></div>
 <details class='cfd'><summary>De onde vêm os preços</summary><div class='mu'><b>Ações e FIIs:</b> cotações da bolsa com atraso de cerca de 30 minutos. A chave de acesso fica em Chaves de acesso, logo abaixo.<br><b>Cripto:</b> Binance (preço em reais, ou em USDT convertido para reais) e, se a moeda não existir lá, Mercado Bitcoin. Se o par em reais de uma moeda sumir ou ficar parado, o app usa sozinho o par em USDT vezes o dólar. Não precisa de chave.<br><b>Dólar (PTAX):</b> Banco Central do Brasil, no botão Buscar PTAX da aba Lançar do Cripto.<br><b>Notícias:</b> Google Notícias (sem chave) e, se você colocar a chave, NewsData.io de reserva. Os títulos levam ao site do veículo.<br><b>Proventos:</b> fontes gratuitas da bolsa (e Yahoo Finance) e, com a chave, EODHD (datas de anúncio e próximos pagamentos).<br><b>Leitura de notas:</b> a foto da nota é enviada ao Gemini (Google) ou à Anthropic, conforme a chave que você cadastrar. Nada é enviado sem você escolher uma nota.<br>Os preços entram só para você ver o resultado: não mudam o imposto.</div></details>
 </div></div>
-<div class='sxsec' id='sxkeys'><div class='cfh'>Chaves de acesso</div><p class='mu kintro'>Uma chave é como uma senha: o app a usa para consultar um serviço por você. Ela fica guardada só neste aparelho. <b class='kon'>Verde</b> = chave salva. <b class='koff'>Vermelho</b> = sem chave. Cada cartão diz se o serviço é grátis ou pago e tem o link para criar a chave.</p><div class='kgt'>Cotações</div><div class='kc' data-kc='br' data-on='0'><div class='kh'><span class='kdot' aria-hidden='true'></span><b class='kt'>Cotações de ações e FIIs (brapi.dev)</b><span class='kbd kfree'>Grátis</span><span class='kbd kopt'>Recomendada</span></div><div class='mu kd'>Sem a chave, só PETR4, VALE3, ITUB4 e MGLU3 têm cotação. <b>Grátis:</b> 15.000 consultas por mês, sem cartão. Planos pagos têm mais histórico e mais consultas.</div><div class='krow'><input id='cfbk' type='password' placeholder='Cole a chave' autocomplete='new-password' spellcheck='false'><button class='btn sm kyeye' type='button' data-kye='cfbk' aria-label='Mostrar a chave' style='margin:0'>Mostrar</button><button class='btn sm' type='button' id='cfbs' style='margin:0'>Salvar</button><button class='btn sm' type='button' id='cfbr' style='margin:0'>Remover</button></div><div class='mu kst' id='cfbst' role='status'></div><a class='klink' href='https://brapi.dev/dashboard' target='_blank' rel='noopener noreferrer'>Criar a chave grátis em brapi.dev<svg viewBox='0 0 24 24' aria-hidden='true' class='kex'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg></a></div><div id='sxak' hidden><div class='kgt'>Leitura de nota por foto ou PDF</div><p class='mu kintro'>Basta uma das duas chaves. O Gemini é grátis; a Anthropic é paga.</p><div class='kc' data-kc='ge' data-on='0'><div class='kh'><span class='kdot' aria-hidden='true'></span><b class='kt'>Gemini (Google)</b><span class='kbd kfree'>Grátis</span><span class='kbd kopt'>Lê notas</span></div><div class='mu kd'>Lê a nota por foto ou PDF. <b>Grátis</b>, com limite por minuto e por dia (dá e sobra para algumas notas por mês). Não pede cartão.</div><div class='kwarn'><b>Privacidade:</b> no plano grátis o Google pode usar o que você envia para melhorar os produtos dele, e a nota tem seu nome e CPF. Se isso incomoda, cubra os dados pessoais na foto ou use a Anthropic (paga).</div><div class='krow'><input id='gkey' type='password' placeholder='Cole a chave' autocomplete='new-password' spellcheck='false'><button class='btn sm kyeye' type='button' data-kye='gkey' aria-label='Mostrar a chave' style='margin:0'>Mostrar</button><button class='btn sm' type='button' id='gksv' style='margin:0'>Salvar</button><button class='btn sm' type='button' id='gkrm' style='margin:0'>Remover</button></div><div class='mu kst' id='gkst' role='status'></div><a class='klink' href='https://aistudio.google.com/apikey' target='_blank' rel='noopener noreferrer'>Criar a chave grátis no Google AI Studio<svg viewBox='0 0 24 24' aria-hidden='true' class='kex'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg></a></div><div class='kc' data-kc='an' data-on='0'><div class='kh'><span class='kdot' aria-hidden='true'></span><b class='kt'>Anthropic (Claude)</b><span class='kbd kpaid'>Pago</span><span class='kbd kopt'>Lê notas</span></div><div class='mu kd'>Lê a nota por foto ou PDF. <b>Pago:</b> você compra créditos pré-pagos no site e só gasta quando lê uma nota. Não existe plano grátis.</div><div class='krow'><input id='akey2' type='password' placeholder='sk-ant-...' autocomplete='new-password' spellcheck='false'><button class='btn sm kyeye' type='button' data-kye='akey2' aria-label='Mostrar a chave' style='margin:0'>Mostrar</button><button class='btn sm' type='button' id='aksv2' style='margin:0'>Salvar</button><button class='btn sm' type='button' id='akrm2' style='margin:0'>Remover</button></div><div class='mu kst' id='akst2' role='status'></div><a class='klink' href='https://platform.claude.com/settings/keys' target='_blank' rel='noopener noreferrer'>Criar a chave no Console da Anthropic<svg viewBox='0 0 24 24' aria-hidden='true' class='kex'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg></a></div><div class='ps kpick' id='kpick' role='group' aria-label='Qual serviço lê as notas' hidden><button type='button' data-aip='g'>Usar o Gemini (grátis)</button><button type='button' data-aip='a'>Usar a Anthropic (pago)</button></div><div class='mu kust' id='aust' role='status'></div></div><div class='kgt'>Notícias e proventos (opcionais)</div><div class='kc' data-kc='nw' data-on='0'><div class='kh'><span class='kdot' aria-hidden='true'></span><b class='kt'>NewsData.io (notícias)</b><span class='kbd kfree'>Grátis</span><span class='kbd kopt'>Opcional</span></div><div class='mu kd'>O Google Notícias já funciona sem chave. Com esta chave, o app usa o NewsData.io quando o Google não responder. <b>Grátis:</b> 200 consultas por dia, notícias com até 12 horas de atraso. Planos pagos têm notícias em tempo real.</div><div class='krow'><input id='cfnk' type='password' placeholder='Cole a chave' autocomplete='new-password' spellcheck='false'><button class='btn sm kyeye' type='button' data-kye='cfnk' aria-label='Mostrar a chave' style='margin:0'>Mostrar</button><button class='btn sm' type='button' data-cfkey='n' data-cfact='sv' style='margin:0'>Salvar</button><button class='btn sm' type='button' data-cfkey='n' data-cfact='rm' style='margin:0'>Remover</button></div><div class='mu kst' id='cfnst' role='status'></div><a class='klink' href='https://newsdata.io/register' target='_blank' rel='noopener noreferrer'>Criar a chave grátis em newsdata.io<svg viewBox='0 0 24 24' aria-hidden='true' class='kex'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg></a></div><div class='kc' data-kc='eo' data-on='0'><div class='kh'><span class='kdot' aria-hidden='true'></span><b class='kt'>EODHD (proventos)</b><span class='kbd kfree'>Grátis</span><span class='kbd kopt'>Opcional</span></div><div class='mu kd'>Traz a data de anúncio, a data com e a data de pagamento dos proventos, inclusive dos próximos. <b>Grátis:</b> 20 consultas por dia (o app usa no máximo 18 e guarda a resposta por 6 horas). Planos pagos têm mais consultas.</div><div class='krow'><input id='cfek' type='password' placeholder='Cole a chave' autocomplete='new-password' spellcheck='false'><button class='btn sm kyeye' type='button' data-kye='cfek' aria-label='Mostrar a chave' style='margin:0'>Mostrar</button><button class='btn sm' type='button' data-cfkey='e' data-cfact='sv' style='margin:0'>Salvar</button><button class='btn sm' type='button' data-cfkey='e' data-cfact='rm' style='margin:0'>Remover</button></div><div class='mu kst' id='cfest' role='status'></div><a class='klink' href='https://eodhd.com/register' target='_blank' rel='noopener noreferrer'>Criar a chave grátis em eodhd.com<svg viewBox='0 0 24 24' aria-hidden='true' class='kex'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg></a></div></div>
+<div class='sxsec' id='sxkeys'><div class='cfh'>Chaves de acesso</div><p class='mu kintro'>Uma chave é como uma senha: o app a usa para consultar um serviço por você. Ela fica guardada só neste aparelho. <b class='kon'>Verde</b> = chave salva. <b class='koff'>Vermelho</b> = sem chave. Cada cartão diz se o serviço é grátis ou pago e tem o link para criar a chave.</p><div class='kgt'>Cotações</div><div class='kc' data-kc='br' data-on='0'><div class='kh'><span class='kdot' aria-hidden='true'></span><b class='kt'>Cotações de ações e FIIs (brapi.dev)</b><span class='kbd kfree'>Grátis</span><span class='kbd kopt'>Recomendada</span></div><div class='mu kd'>As cotações e os gráficos das ações vêm do Yahoo (grátis, sem chave, atraso de cerca de 15 min). A chave da brapi é <b>opcional</b>: fica de reserva quando o Yahoo falha e busca os proventos anunciados e os dados da empresa. <b>Grátis:</b> 15.000 consultas por mês, sem cartão.</div><div class='krow'><input id='cfbk' type='password' placeholder='Cole a chave' autocomplete='new-password' spellcheck='false'><button class='btn sm kyeye' type='button' data-kye='cfbk' aria-label='Mostrar a chave' style='margin:0'>Mostrar</button><button class='btn sm' type='button' id='cfbs' style='margin:0'>Salvar</button><button class='btn sm' type='button' id='cfbr' style='margin:0'>Remover</button></div><div class='mu kst' id='cfbst' role='status'></div><a class='klink' href='https://brapi.dev/dashboard' target='_blank' rel='noopener noreferrer'>Criar a chave grátis em brapi.dev<svg viewBox='0 0 24 24' aria-hidden='true' class='kex'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg></a></div><div id='sxak' hidden><div class='kgt'>Leitura de nota por foto ou PDF</div><p class='mu kintro'>Basta uma das duas chaves. O Gemini é grátis; a Anthropic é paga.</p><div class='kc' data-kc='ge' data-on='0'><div class='kh'><span class='kdot' aria-hidden='true'></span><b class='kt'>Gemini (Google)</b><span class='kbd kfree'>Grátis</span><span class='kbd kopt'>Lê notas</span></div><div class='mu kd'>Lê a nota por foto ou PDF. <b>Grátis</b>, com limite por minuto e por dia (dá e sobra para algumas notas por mês). Não pede cartão.</div><div class='kwarn'><b>Privacidade:</b> no plano grátis o Google pode usar o que você envia para melhorar os produtos dele, e a nota tem seu nome e CPF. Se isso incomoda, cubra os dados pessoais na foto ou use a Anthropic (paga).</div><div class='krow'><input id='gkey' type='password' placeholder='Cole a chave' autocomplete='new-password' spellcheck='false'><button class='btn sm kyeye' type='button' data-kye='gkey' aria-label='Mostrar a chave' style='margin:0'>Mostrar</button><button class='btn sm' type='button' id='gksv' style='margin:0'>Salvar</button><button class='btn sm' type='button' id='gkrm' style='margin:0'>Remover</button></div><div class='mu kst' id='gkst' role='status'></div><a class='klink' href='https://aistudio.google.com/apikey' target='_blank' rel='noopener noreferrer'>Criar a chave grátis no Google AI Studio<svg viewBox='0 0 24 24' aria-hidden='true' class='kex'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg></a></div><div class='kc' data-kc='an' data-on='0'><div class='kh'><span class='kdot' aria-hidden='true'></span><b class='kt'>Anthropic (Claude)</b><span class='kbd kpaid'>Pago</span><span class='kbd kopt'>Lê notas</span></div><div class='mu kd'>Lê a nota por foto ou PDF. <b>Pago:</b> você compra créditos pré-pagos no site e só gasta quando lê uma nota. Não existe plano grátis.</div><div class='krow'><input id='akey2' type='password' placeholder='sk-ant-...' autocomplete='new-password' spellcheck='false'><button class='btn sm kyeye' type='button' data-kye='akey2' aria-label='Mostrar a chave' style='margin:0'>Mostrar</button><button class='btn sm' type='button' id='aksv2' style='margin:0'>Salvar</button><button class='btn sm' type='button' id='akrm2' style='margin:0'>Remover</button></div><div class='mu kst' id='akst2' role='status'></div><a class='klink' href='https://platform.claude.com/settings/keys' target='_blank' rel='noopener noreferrer'>Criar a chave no Console da Anthropic<svg viewBox='0 0 24 24' aria-hidden='true' class='kex'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg></a></div><div class='ps kpick' id='kpick' role='group' aria-label='Qual serviço lê as notas' hidden><button type='button' data-aip='g'>Usar o Gemini (grátis)</button><button type='button' data-aip='a'>Usar a Anthropic (pago)</button></div><div class='mu kust' id='aust' role='status'></div></div><div class='kgt'>Notícias e proventos (opcionais)</div><div class='kc' data-kc='nw' data-on='0'><div class='kh'><span class='kdot' aria-hidden='true'></span><b class='kt'>NewsData.io (notícias)</b><span class='kbd kfree'>Grátis</span><span class='kbd kopt'>Opcional</span></div><div class='mu kd'>O Google Notícias já funciona sem chave. Com esta chave, o app usa o NewsData.io quando o Google não responder. <b>Grátis:</b> 200 consultas por dia, notícias com até 12 horas de atraso. Planos pagos têm notícias em tempo real.</div><div class='krow'><input id='cfnk' type='password' placeholder='Cole a chave' autocomplete='new-password' spellcheck='false'><button class='btn sm kyeye' type='button' data-kye='cfnk' aria-label='Mostrar a chave' style='margin:0'>Mostrar</button><button class='btn sm' type='button' data-cfkey='n' data-cfact='sv' style='margin:0'>Salvar</button><button class='btn sm' type='button' data-cfkey='n' data-cfact='rm' style='margin:0'>Remover</button></div><div class='mu kst' id='cfnst' role='status'></div><a class='klink' href='https://newsdata.io/register' target='_blank' rel='noopener noreferrer'>Criar a chave grátis em newsdata.io<svg viewBox='0 0 24 24' aria-hidden='true' class='kex'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg></a></div><div class='kc' data-kc='eo' data-on='0'><div class='kh'><span class='kdot' aria-hidden='true'></span><b class='kt'>EODHD (proventos)</b><span class='kbd kfree'>Grátis</span><span class='kbd kopt'>Opcional</span></div><div class='mu kd'>Traz a data de anúncio, a data com e a data de pagamento dos proventos, inclusive dos próximos. <b>Grátis:</b> 20 consultas por dia (o app usa no máximo 18 e guarda a resposta por 6 horas). Planos pagos têm mais consultas.</div><div class='krow'><input id='cfek' type='password' placeholder='Cole a chave' autocomplete='new-password' spellcheck='false'><button class='btn sm kyeye' type='button' data-kye='cfek' aria-label='Mostrar a chave' style='margin:0'>Mostrar</button><button class='btn sm' type='button' data-cfkey='e' data-cfact='sv' style='margin:0'>Salvar</button><button class='btn sm' type='button' data-cfkey='e' data-cfact='rm' style='margin:0'>Remover</button></div><div class='mu kst' id='cfest' role='status'></div><a class='klink' href='https://eodhd.com/register' target='_blank' rel='noopener noreferrer'>Criar a chave grátis em eodhd.com<svg viewBox='0 0 24 24' aria-hidden='true' class='kex'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg></a></div></div>
 <div class='sxsec' id='sxbk2'><details>
 <summary>Backup dos dados</summary>
 <p class="mu">Os dados ficam salvos neste navegador. Copie o texto abaixo e guarde em um lugar seguro. Para restaurar, cole e toque em Restaurar.</p>
@@ -2703,7 +2703,28 @@ function qxBrTime(j){var x=j&&j.results&&j.results[0],o=x&&x.data&&typeof x.data
   if(typeof v==='number'&&isFinite(v))t=v<1e12?v*1000:v;else if(typeof v==='string'&&v)t=/^\d{9,13}$/.test(v)?(+v<1e12?+v*1000:+v):Date.parse(v);
   return t>0&&isFinite(t)?t:0}
 function qxBrLogo(j){var x=j&&j.results&&j.results[0],o=x&&x.data&&typeof x.data==='object'?x.data:x,u=o&&o.logourl;return typeof u==='string'&&/^https:\/\/[a-z0-9.-]+\/[^\s"'<>]{1,160}$/i.test(u)?u:''}
-async function qxBrapi(tk,key){
+/* v4.5: acoes, FIIs, ETFs e BDRs: primeiro o Yahoo (gratis, sem chave e sem cota, atraso de ~15 min).
+   A brapi fica so de reserva (quando o Yahoo falha) e para proventos anunciados e dados da empresa. */
+function qxYfQ(tk,j){var r=j&&j.chart&&j.chart.result&&j.chart.result[0],m=r&&r.meta,p,pc,t;if(!m)return null;p=+m.regularMarketPrice;if(!(p>0))return null;
+  pc=+m.chartPreviousClose||+m.previousClose;t=+m.regularMarketTime;
+  try{if(+m.regularMarketDayHigh>0&&+m.regularMarketDayLow>0)(window.QXHL=window.QXHL||{})[tk]={hi:+m.regularMarketDayHigh,lo:+m.regularMarketDayLow,t:Date.now()}}catch(e){}
+  return {p:Math.round(p*10000)/10000,c:pc>0?Math.round((p/pc-1)*1e6)/10000:null,m:t>0?t*1000:0,s:'Yahoo'}}
+var QXYB=0;
+function qxYfErr(e){return e==='auth'||e==='limit'||e==='plan'?'srv':(e||'nf')}
+async function qxYahoo(tk){if(Date.now()<QXYB)return {err:'srv'};
+  var u='/v8/finance/chart/'+encodeURIComponent(tk)+'.SA?range=1d&interval=1d',r=await qxGet('https://query1.finance.yahoo.com'+u,15000),e=qxHttp(r),q;
+  if(!e&&(q=qxYfQ(tk,r.j)))return q;
+  if(e&&e!=='nf'){var r2=await qxGet('https://query2.finance.yahoo.com'+u,15000),e2=qxHttp(r2);if(!e2&&(q=qxYfQ(tk,r2.j)))return q;e=e2||e}
+  if(e==='limit')QXYB=Date.now()+10*6e4;
+  return {err:qxYfErr(e)}}
+async function qxBrapi(tk,key){var y=await qxYahoo(tk),b;if(y.p>0)return y;
+  if(!(key||QXFREE.indexOf(tk)>=0))return y;
+  try{b=await qxBrapiRaw(tk,key)}catch(e){b={err:'net'}}
+  if(b.p>0){b.s='brapi';return b}
+  return y.err==='nf'&&b.err==='nf'?b:y}
+/* guarda a cotacao sem perder a logo que a brapi tinha mandado antes */
+function qxSetA(tk,r){var o=QXT['A:'+tk],e=qxEnt(r.s||'brapi',r.c,r.m);if(r.l)e.l=r.l;else if(o&&o.l)e.l=o.l;QXT['A:'+tk]=e}
+async function qxBrapiRaw(tk,key){
   var q=key?'?token='+encodeURIComponent(key):'',r=await qxGet('https://brapi.dev/api/quote/'+encodeURIComponent(tk)+q),e=qxHttp(r),p;
   if(e===''){p=qxBrPrice(r.j);if(p>0)return {p:p,c:qxBrChg(r.j),l:qxBrLogo(r.j),m:qxBrTime(r.j)}}
   else if(e!=='nf'&&e!=='http'&&e!=='parse')return {err:e};
@@ -2714,11 +2735,11 @@ async function qxStocks(prog){
   var R=calc(ops),seen={},tks=[];R.open.forEach(function(c){if(!seen[c.ticker]){seen[c.ticker]=1;tks.push(c.ticker)}});tks.sort();
   var key=qxKey(),L={k:'A',t:Date.now(),n:tks.length,ok:0,fail:[],skip:[],rest:[]},list=[],i,net=0;
   if(!tks.length){L.msg='Nenhuma posição aberta para atualizar.';return L}
-  tks.forEach(function(t){if(key||QXFREE.indexOf(t)>=0)list.push(t);else L.skip.push(t)});
+  list=tks.slice();
   for(i=0;i<list.length;i++){
     if(prog)prog(i+1,list.length);
     var r=await qxBrapi(list[i],key);
-    if(r.p>0){quotes[list[i]]=r.p;QXT['A:'+list[i]]=qxEnt('brapi',r.c,r.m);if(r.l)QXT['A:'+list[i]].l=r.l;L.ok++;net=0}
+    if(r.p>0){quotes[list[i]]=r.p;qxSetA(list[i],r);L.ok++;net=0}
     else{L.fail.push({k:list[i],w:r.err||'nf'});
       if(r.err==='net'||r.err==='timeout'){net++;if(net>=2){L.stop='net';L.rest=list.slice(i+1);break}}else net=0;
       if(r.err==='auth'||r.err==='limit'){L.stop=r.err;L.rest=list.slice(i+1);break}}
@@ -2752,7 +2773,7 @@ function mktOpen(){var d=new Date(),wd,mi;
   try{var o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d).forEach(function(p){o[p.type]=p.value});wd=o.weekday;mi=(parseInt(o.hour,10)%24)*60+parseInt(o.minute,10)}
   catch(e){wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];mi=d.getHours()*60+d.getMinutes()}
   return wd!=='Sat'&&wd!=='Sun'&&mi>=600&&mi<=mhClose(qxSp(Date.now()).d)+10}
-function qxLag(k){return k==='C'?'<b class="qxlag ok" title="Binance e Mercado Bitcoin informam o preço do momento">Preços em tempo real.</b>':(mktOpen()?'<b class="qxlag" title="As cotações da bolsa chegam com cerca de 30 minutos de atraso.">Atraso de cerca de 30 min.</b>':'')}
+function qxLag(k){return k==='C'?'<b class="qxlag ok" title="Binance e Mercado Bitcoin informam o preço do momento">Preços em tempo real.</b>':(mktOpen()?'<b class="qxlag" title="As cotações da bolsa chegam com cerca de 15 minutos de atraso.">Atraso de cerca de 15 min.</b>':'')}
 function qxMsg(L){
   if(L.msg)return L.msg;
   var s=[],by={};
@@ -2792,13 +2813,13 @@ async function qxLoop(){
   if(typeof document!=='undefined'&&document.visibilityState==='hidden')return;
   var now=Date.now();
   try{
-    if(qxMarket()&&now-qxNewest('A')>=30*60000&&now-QXLT.A>=10*60000&&calc(ops).open.length){QXLT.A=now;await qxRun('A',true)}
+    if(qxMarket()&&now-qxNewest('A')>=15*60000&&now-QXLT.A>=10*60000&&calc(ops).open.length){QXLT.A=now;await qxRun('A',true)}
     else if(QXC.cripto&&window.CRX&&now-qxNewest('C')>=15*60000&&now-QXLT.C>=5*60000&&hmData('C').items.length){QXLT.C=now;await qxRun('C',true)}
   }catch(e){}}
 setInterval(qxLoop,60000);
 /* ---- configuracoes ---- */
 function qxApplyCfg(){document.body.classList.toggle('nocr',!QXC.cripto);if(!QXC.cripto&&window.CRX&&document.body.dataset.mod==='cr')window.CRX.setMod('rv')}
-function qxKeySt(){var k=qxKey(),e=document.getElementById('cfbst');if(e)e.textContent=k?'Chave salva (termina em '+k.slice(-4)+'). Dá para atualizar todos os seus ativos.':'Sem chave: dá para atualizar só '+QXFREE.join(', ')+'.'}
+function qxKeySt(){var k=qxKey(),e=document.getElementById('cfbst');if(e)e.textContent=k?'Chave salva (termina em '+k.slice(-4)+'). Usada só de reserva e para proventos anunciados.':'Sem chave: as cotações continuam pelo Yahoo; só os proventos anunciados e os dados da empresa ficam de fora.'}
 function qxCfgInit(){
   var $c=function(s){return document.getElementById(s)};if(!$c('cfg'))return;
   $c('cfcr').checked=QXC.cripto;$c('cfau').checked=QXC.auto;if($c('cflp')){$c('cflp').checked=QXC.loop;$c('cflp').addEventListener('change',function(){QXC.loop=this.checked;qxCfgSave()})}qxApplyCfg();qxKeySt();
@@ -2830,7 +2851,19 @@ function qhAdd(k,nm,d){var e=QH[k][nm]||(QH[k][nm]={t:0,d:{}});Object.keys(d).fo
 /* ---- fontes ---- */
 function qhBrArr(j){var x=j&&j.results&&j.results[0];if(!x)return [];var a=x.historicalDataPrice||(x.data&&x.data.historicalDataPrice);return Array.isArray(a)?a:[]}
 function qhBrMap(a){var m={},n=0;a.forEach(function(p){var c=+p.close,o=+p.open,t=+p.date;if(!(t>0)&&typeof p.date==='string')t=Date.parse(p.date);if(!(c>0)||!(t>0))return;if(t<1e11)t*=1000;m[qhBr(t)]=[o>0?qhRnd(o):qhRnd(c),qhRnd(c)];n++});return n?m:null}
-async function qhStock(tk,key){
+function qhYfMap(j){var r=j&&j.chart&&j.chart.result&&j.chart.result[0],q=r&&r.indicators&&r.indicators.quote&&r.indicators.quote[0],m={},n=0;
+  if(!r||!q||!Array.isArray(r.timestamp)||!Array.isArray(q.close))return null;
+  r.timestamp.forEach(function(s,i){var c=+q.close[i],o=q.open?+q.open[i]:0,t=+s*1000;if(!(c>0)||!(t>0))return;m[qhBr(t)]=[o>0?qhRnd(o):qhRnd(c),qhRnd(c)];n++});return n?m:null}
+async function qhYahoo(tk){var u='/v8/finance/chart/'+encodeURIComponent(tk)+'.SA?range=3mo&interval=1d',r=await qxGet('https://query1.finance.yahoo.com'+u,25000),e=qxHttp(r),m;
+  if(!e&&(m=qhYfMap(r.j)))return {d:m};
+  if(e&&e!=='nf'){r=await qxGet('https://query2.finance.yahoo.com'+u,25000);var e2=qxHttp(r);if(!e2&&(m=qhYfMap(r.j)))return {d:m};e=e2||e}
+  return {err:qxYfErr(e)}}
+async function qhStock(tk,key){var y=await qhYahoo(tk),b;if(y.d)return y;
+  if(!(key||QXFREE.indexOf(tk)>=0))return y;
+  try{b=await qhStockRaw(tk,key)}catch(e){b={err:'net'}}
+  if(b.d)return b;
+  return y.err==='nf'&&b.err==='nf'?b:y}
+async function qhStockRaw(tk,key){
   var q=key?'&token='+encodeURIComponent(key):'',r=await qxGet('https://brapi.dev/api/quote/'+encodeURIComponent(tk)+'?range=3mo&interval=1d'+q,25000),e=qxHttp(r),m;
   if(e===''){m=qhBrMap(qhBrArr(r.j));if(m)return {d:m}}
   else if(e!=='nf'&&e!=='http'&&e!=='parse')return {err:e};
@@ -2887,7 +2920,7 @@ async function qhRun(k,quiet,force){
     if(k==='A'&&QHAB){L.stop='abort';break}
     var nm=names[i],cur=QH[k][nm];
     if(!force&&cur&&now-cur.t<6*36e5){L.ok++;continue}
-    if(k==='A'&&!key&&QXFREE.indexOf(nm)<0){L.skip.push(nm);continue}
+    
     qhUi(k,'Buscando histórico '+(i+1)+' de '+names.length+'…');
     var r=k==='A'?await qhStock(nm,key):await qhCoin(nm,ctx);
     if(r.d){qhAdd(k,nm,r.d);L.ok++;net=0}
@@ -3023,11 +3056,13 @@ var _evl=evoLine;evoLine=function(R){return _evl(R).replace(/ O valor mensal com
 /* ---- Mercado das acoes: preco, hora e busca ---- */
 var QXMK={busy:false,L:null,t:0,tm:0,err:{}};
 function qxMkClock(t){var d=new Date(t),n=new Date(),p=function(x){return (x<10?'0':'')+x};return (d.toDateString()===n.toDateString()?'hoje':p(d.getDate())+'/'+p(d.getMonth()+1))+' às '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
-function qxMkOk(tk){return !!qxKey()||QXFREE.indexOf(tk)>=0}
+function qxMkOk(tk){return true}
+/* so o que ainda depende da brapi (proventos anunciados, dados da empresa) */
+function qxBrOk(tk){return !!qxKey()||QXFREE.indexOf(tk)>=0}
 /* v2.71: com a bolsa fechada o preco e o de fechamento: nada de "atualizado as 21:55" */
 function qxMkWhen(s){if(!s||!s.t)return 'preço digitado por você';
   try{if(!mktOpen()){var sess=qiSess('A');if(s.t>=qiAt(sess,Math.floor(mhClose(sess)/60),mhClose(sess)%60+5))return 'fechamento '+(sess===qhD(new Date())?'de hoje':'de '+qhDm(sess))}}catch(e){}
-  return 'atualizado '+qxMkClock(s.t)+(s.s?(s.s==='brapi'?(mktOpen()?' · atraso ~30 min':''):' · '+s.s):'')}
+  return 'atualizado '+qxMkClock(s.t)+(s.s?(s.s==='brapi'||s.s==='Yahoo'?(mktOpen()?' · atraso ~'+(s.s==='Yahoo'?15:30)+' min':''):' · '+s.s):'')}
 function qxMkLine(tk){var p=+quotes[tk],s=QXT['A:'+tk],e=QXMK.err[tk];
   if(p>0&&((s&&s.t)||!qhEnv()))return '<b>'+brl(p)+'</b> '+qxDayTag('A',tk)+' <span class="mu">'+qxMkWhen(s)+'</span>';
   if(QXMK.busy&&qxMkWant(tk))return '<span class="mu">buscando…</span>';
@@ -3058,7 +3093,7 @@ async function qxMkFetch(list){
     if(!qxMkOk(tk)){L.skip.push(tk);continue}
     var e=document.getElementById('qxmt');if(e)e.textContent='Buscando '+(i+1)+' de '+list.length+'…';
     var r=await qxBrapi(tk,key);
-    if(r.p>0){quotes[tk]=r.p;QXT['A:'+tk]=qxEnt('brapi',r.c,r.m);if(r.l)QXT['A:'+tk].l=r.l;delete QXMK.err[tk];L.ok++;net=0}
+    if(r.p>0){quotes[tk]=r.p;qxSetA(tk,r);delete QXMK.err[tk];L.ok++;net=0}
     else{L.fail.push({k:tk,w:r.err||'nf'});QXMK.err[tk]=r.err||'nf';
       if(r.err==='net'||r.err==='timeout'){net++;if(net>=2){L.stop='net';break}}else net=0;
       if(r.err==='auth'||r.err==='limit'){L.stop=r.err;break}}
@@ -4358,7 +4393,7 @@ async function wlPrefill(kind,t){
   try{r=await qxBrapi(t,qxKey())}catch(x){r=null}
   QXLK=false;
   if(!r||!(r.p>0))return;
-  quotes[t]=r.p;QXT['A:'+t]=qxEnt('brapi',r.c,r.m);if(r.l)QXT['A:'+t].l=r.l;delete QXMK.err[t];save();qxTSave();
+  quotes[t]=r.p;qxSetA(t,r);delete QXMK.err[t];save();qxTSave();
   var f=kind==='L'?document.querySelector('#nl .ln .lp'):$('#sp'),tk=kind==='L'?(document.querySelector('#nl .ln .lt')||{}).value:$('#st').value;
   if(f&&String(tk||'').toUpperCase()===t&&f.value===v0){f.value=fi(r.p);f.dispatchEvent(new Event('input',{bubbles:true}));if(kind==='S')simRun()}}
 var _goL67=goLaunch;goLaunch=function(type,tk){var r=_goL67.apply(this,arguments);try{wlPrefill('L',tk)}catch(e){}return r};
@@ -4725,7 +4760,7 @@ function mdParseYahoo(j){var o=[],ev=j&&j.chart&&j.chart.result&&j.chart.result[
   o.sort(function(a,b){return a.pay<b.pay?1:a.pay>b.pay?-1:0});return o}
 /* proventos: brapi (dois enderecos), Yahoo e, se a chave do EODHD estiver em Configuracoes, o EODHD (traz a data de anuncio,
    a data com e o pagamento, inclusive o que ainda vai ser pago). Sem a chave da brapi, so o EODHD e usado. */
-async function mdDivGet(tk,noEod){var key=qxKey(),tq=key?'token='+encodeURIComponent(key):'',ok=qxMkOk(tk),ek=nwKey('e'),list=[],e='',r,x,e2,ex;
+async function mdDivGet(tk,noEod){var key=qxKey(),tq=key?'token='+encodeURIComponent(key):'',ok=qxBrOk(tk),ek=nwKey('e'),list=[],e='',r,x,e2,ex;
   if(!ok&&!ek)return {list:[],err:'key'};
   if(ok){try{
     r=await qxGet('https://brapi.dev/api/quote/'+encodeURIComponent(tk)+'?dividends=true'+(tq?'&'+tq:''),20000);e=qxHttp(r);
@@ -4740,22 +4775,25 @@ async function mdDivGet(tk,noEod){var key=qxKey(),tq=key?'token='+encodeURICompo
   return {list:list,err:list.length?'':(e||'empty')}}
 async function mdDivRun(tk,noEod){var o,yl,yr;
   /* v2.86: sem a chave da brapi (e sem EODHD) o app ainda busca os proventos JA PAGOS no Yahoo, que nao pede chave. Os anunciados e ainda nao pagos precisam da chave. */
-  if(!qxMkOk(tk)&&!nwKey('e')){yl=[];
+  if(!qxBrOk(tk)&&!nwKey('e')){yl=[];
     try{await qxLock();yr=await qxGet('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(tk)+'.SA?range=5y&interval=1mo&events=div',20000);QXLK=false;if(yr&&yr.j)yl=mdParseYahoo(yr.j)}catch(z){QXLK=false}
     MD.dv[tk]={t:Date.now(),err:yl.length?'':'key',list:yl,nk:1};try{pvDvSave()}catch(z){}return MD.dv[tk]}
   await qxLock();try{o=await mdDivGet(tk,noEod)}catch(z){o={list:[],err:'net'}}QXLK=false;
   MD.dv[tk]={t:Date.now(),list:o.list,err:o.err};try{pvDvSave()}catch(z){}return MD.dv[tk]}
 async function mdLoad(tk){var now=Date.now(),key=qxKey(),tq=key?'token='+encodeURIComponent(key):'',c=MD.q[tk],d=MD.dv[tk],r,e,x,p;
   if(!qhEnv())return;
-  if(!qxMkOk(tk))MD.q[tk]={t:now,err:'key'};
-  else if(!c||now-c.t>10*60000){
-    await qxLock();
-    try{r=await qxGet('https://brapi.dev/api/quote/'+encodeURIComponent(tk)+(tq?'?'+tq:''),15000);e=qxHttp(r);
-      if(!e){x=mdPick(r.j&&r.j.results&&r.j.results[0]);p=qxBrPrice(r.j);MD.q[tk]={t:Date.now(),x:x||{}};
-        if(p>0){quotes[tk]=p;QXT['A:'+tk]=qxEnt('brapi',qxBrChg(r.j),qxBrTime(r.j));try{save();qxTSave()}catch(z){}try{renderMk()}catch(z){}}}
-      else MD.q[tk]={t:Date.now(),err:e}}catch(z){MD.q[tk]={t:Date.now(),err:'net'}}
+  if(!c||now-(c.tp||c.t)>10*60000){
+    await qxLock();var y=null;
+    try{y=await qxYahoo(tk);if(y.p>0){quotes[tk]=y.p;qxSetA(tk,y);try{save();qxTSave()}catch(z){}try{renderMk()}catch(z){}}}catch(z){}
+    var fx=c&&c.x&&now-(c.tx||0)<24*36e5;
+    if(!qxBrOk(tk))MD.q[tk]={t:now,tp:now,err:'key'};
+    else if(fx)MD.q[tk]={t:c.t,tx:c.tx,tp:now,x:c.x};
+    else{try{r=await qxGet('https://brapi.dev/api/quote/'+encodeURIComponent(tk)+(tq?'?'+tq:''),15000);e=qxHttp(r);
+      if(!e){x=mdPick(r.j&&r.j.results&&r.j.results[0]);p=qxBrPrice(r.j);MD.q[tk]={t:Date.now(),tx:Date.now(),tp:Date.now(),x:x||{}};
+        if(p>0&&!(y&&y.p>0)){quotes[tk]=p;qxSetA(tk,{s:'brapi',c:qxBrChg(r.j),m:qxBrTime(r.j)});try{save();qxTSave()}catch(z){}try{renderMk()}catch(z){}}}
+      else MD.q[tk]={t:Date.now(),tp:Date.now(),err:e,x:c&&c.x}}catch(z){MD.q[tk]={t:Date.now(),tp:Date.now(),err:'net',x:c&&c.x}}}
     QXLK=false;mdPaint()}
-  if(!d||now-d.t>6*36e5){await mdDivRun(tk)}
+  if(!d||now-d.t>24*36e5){await mdDivRun(tk)}
   mdPaint()}
 /* ---- desenho ---- */
 function mdChips(k){var r=pcR(k||'A');return ivRow(k||'A','mdch')+'<div class="pcgr one mdch" role="group" aria-label="Período do gráfico">'+chPs().map(function(v){return '<button type="button" class="pcrb'+(v===r?' on':'')+'" data-pcr="'+v+'" aria-pressed="'+(v===r?'true':'false')+'">'+chLbl(k||'A',v)+'</button>'}).join('')+'</div>'}
@@ -5688,7 +5726,7 @@ async function rcRun(force){
   /* v4.0: ativos vendidos nos ultimos 2 anos tambem (ex.: CMIG4 vendida depois da data com, que paga JCP muito depois) */
   try{var lim2=pvIso(new Date(Date.now()-730*864e5));ops.forEach(function(o){if(o.type==='VENDA'&&o.date>=lim2&&!seen[o.ticker]&&/^[A-Z][A-Z0-9]{3}\d{1,2}$/.test(o.ticker)){seen[o.ticker]=1;tks.push(o.ticker)}})}catch(e){}
   due=tks.filter(function(tk){var x=MD.dv[tk];if(!x)return true;var age=now-x.t;
-    if(x.list&&x.list.length)return age>(force?10*6e4:(qxMkOk(tk)?6:24)*36e5);
+    if(x.list&&x.list.length)return age>(force?10*6e4:24*36e5);
     return age>(x.err==='key'?24*36e5:x.err==='net'||x.err==='timeout'?10*6e4:3*36e5)}).slice(0,25);
   if(!due.length)return 0;
   RC.busy=true;try{rcPaint()}catch(e){}
@@ -8235,7 +8273,7 @@ function nextReset(){var d=new Date();return new Date(d.getFullYear(),d.getMonth
 function apiInfo(){var o=apiGet(),used=o.b+PEND,p=used/o.max,r=nextReset(),days=Math.ceil((r-new Date())/864e5);
   return {used:used,max:o.max,p:p,left:Math.max(0,o.max-used),reset:r,days:days,e:o.e+PE,lim:o.lim,level:o.lim&&Date.now()-o.lim<36e5*24?'hit':p>=.95?'crit':p>=.8?'warn':'ok'}}
 function apiHtml(){var a=apiInfo(),pc=Math.min(100,Math.round(a.p*100)),col=a.level==='ok'?'var(--gn)':a.level==='warn'?'#f59e0b':'var(--rd)',dd=a.reset,ds=(dd.getDate()<10?'0':'')+dd.getDate()+'/'+(dd.getMonth()<9?'0':'')+(dd.getMonth()+1);
-  var h='<div class="s3api"><div class="s3apt"><b>Cotações da Bolsa (brapi)</b><span>'+a.used.toLocaleString('pt-BR')+' de '+a.max.toLocaleString('pt-BR')+'</span></div>'+
+  var h='<div class="s3api"><div class="s3apt"><b>Consultas à brapi (reserva)</b><span>'+a.used.toLocaleString('pt-BR')+' de '+a.max.toLocaleString('pt-BR')+'</span></div>'+
     '<div class="s3apb" role="img" aria-label="'+pc+'% usado"><i style="width:'+Math.max(1,pc)+'%;background:'+col+'"></i></div>'+
     '<div class="mu s3nt">'+pc+'% usado neste mês, neste aparelho. Restam cerca de <b>'+a.left.toLocaleString('pt-BR')+'</b> consultas. O contador volta a zero em <b>'+ds+'</b> ('+(a.days===1?'falta 1 dia':'faltam '+a.days+' dias')+').</div>';
   if(a.level==='hit')h+='<div class="pv bad">A brapi avisou que o limite foi atingido. As cotações voltam quando a cota renovar. Enquanto isso, digite os preços à mão.</div>';
@@ -8255,9 +8293,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 function _qgRaw(u,ms){return (typeof _qg==='function'?_qg:qxGet)(u,ms)}
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='s3apm'){var v=parseInt(String(t.value).replace(/\D/g,''),10);var o=apiGet();o.max=v>=100&&v<=1e7?v:15000;S.lsSet(AK,o);var x=$i('s3api');if(x)x.innerHTML=apiHtml()}});
 /* aviso no Inicio da Bolsa quando o limite esta perto */
-function apiBanner(){var el=$i('hmc');if(!el)return;var old=el.querySelector('.s3apw');if(old)old.remove();var a=apiInfo();if(a.level==='ok')return;
+function apiBanner(){var el=$i('hmc');if(!el)return;var old=el.querySelector('.s3apw');if(old)old.remove();var a=apiInfo();if(a.level!=='hit')return;
   var h=el.querySelector('.hmh');if(!h)return;var n=document.createElement('div');n.className='pv '+(a.level==='warn'?'warn':'bad')+' s3apw';
-  n.innerHTML=(a.level==='hit'?'O limite mensal de cotações (brapi) foi atingido.':'Você já usou '+Math.round(a.p*100)+'% das cotações grátis do mês.')+' <button type="button" class="lk" data-s3cfg="1">Ver em Configurações</button>';h.insertAdjacentElement('afterend',n)}
+  n.innerHTML='A cota grátis da brapi acabou neste mês. As cotações continuam pelo Yahoo; só os proventos anunciados e os dados da empresa esperam o mês virar.'+' <button type="button" class="lk" data-s3cfg="1">Ver em Configurações</button>';h.insertAdjacentElement('afterend',n)}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-s3cfg]');if(!b)return;try{STX3.open()}catch(x){}setTimeout(function(){var x=$i('s3api');if(x){x.innerHTML=apiHtml();try{x.scrollIntoView({block:'center'})}catch(z){}}},150)});
 /* ---------- 2) atalho do Total no Inicio (no lugar do bloco "Todos os investimentos") ---------- */
 function totalPill(k){var el=$i(k==='A'?'hmc':'chmc');if(!el)return;var old=el.querySelector('.nzall');if(old)old.remove();old=el.querySelector('.s3tl');if(old)old.remove();
