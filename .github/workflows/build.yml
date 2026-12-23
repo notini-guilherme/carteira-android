@@ -42,6 +42,8 @@ jobs:
           # a chave do APK tem que ser SEMPRE a mesma (senao o celular recusa atualizar por cima)
           keytool -list -v -keystore app/debug.keystore -storepass android | grep -q "5A:2C:42:0C:2A:E5:32:38" || { echo "::error::A chave do APK mudou: o APK nao atualizaria por cima. Compilacao parada."; exit 1; }
           chmod +x gradlew
+          # o servidor do Gradle as vezes demora: tenta baixar ate 3 vezes antes de desistir
+          for i in 1 2 3; do ./gradlew --no-daemon --version > /dev/null && break; echo "Tentativa $i falhou"; sleep 20; done
           ./gradlew --no-daemon assembleRelease
 
       - name: Assinar com a chave nova do STOX3 (troca de chave sem perder os dados)

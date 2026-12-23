@@ -47,6 +47,8 @@ jobs:
           export STOX3_KS_FILE="$RUNNER_TEMP/loja.jks"
           printf '%s' "$KS_B64" | tr -d '[:space:]' | base64 -d > "$STOX3_KS_FILE"
           chmod +x gradlew
+          # o servidor do Gradle as vezes demora: tenta baixar ate 3 vezes antes de desistir
+          for i in 1 2 3; do ./gradlew --no-daemon --version > /dev/null && break; echo "Tentativa $i falhou"; sleep 20; done
           ./gradlew --no-daemon bundleLoja
           rm -f "$STOX3_KS_FILE"
           AAB=app/build/outputs/bundle/loja/app-loja.aab
