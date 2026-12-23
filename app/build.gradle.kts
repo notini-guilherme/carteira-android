@@ -5,15 +5,18 @@ plugins {
 
 android {
     namespace = "br.app.carteira"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "br.app.carteira"
         minSdk = 29
-        targetSdk = 35
-        // o GitHub numera cada compilacao; assim um APK novo sempre instala por cima do anterior
-        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "4.3"
+        targetSdk = 36 // exigido pela Play Store para app novo desde 31/08/2026
+        // o numero sobe sozinho a cada mudanca (1000 + quantidade de commits) e e o MESMO no APK do link e no pacote da loja:
+        // assim um sempre atualiza por cima do outro, sem perder os dados
+        versionCode = System.getenv("VERSAO_COD")?.toIntOrNull() ?: 1
+        versionName = "4.5"
+        // false = APK do link (completo, sem loja); true = pacote da Google Play (com gratis e assinatura)
+        buildConfigField("boolean", "PLAY", "false")
     }
 
     signingConfigs {
@@ -27,6 +30,10 @@ android {
         }
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     buildTypes {
         debug {
             signingConfig = signingConfigs.getByName("debug")
@@ -38,6 +45,23 @@ android {
             isDebuggable = false
             signingConfig = signingConfigs.getByName("debug")
         }
+    }
+
+    // pacote da Google Play (.aab): mesmo app, com PLAY = true, assinado com a chave propria (segredos do GitHub)
+    val ks = System.getenv("STOX3_KS_FILE")
+    if (!ks.isNullOrEmpty()) {
+        signingConfigs.create("loja") {
+            storeFile = file(ks)
+            storePassword = System.getenv("KS_PASS")
+            keyAlias = "stox3"
+            keyPassword = System.getenv("KS_PASS")
+        }
+    }
+    buildTypes.create("loja") {
+        initWith(buildTypes.getByName("release"))
+        matchingFallbacks += listOf("release")
+        buildConfigField("boolean", "PLAY", "true")
+        signingConfig = signingConfigs.findByName("loja")
     }
 
     lint {
@@ -59,4 +83,6 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.work:work-runtime:2.9.1")
+    // assinatura pela Google Play (so e ligada na versao da loja)
+    implementation("com.android.billingclient:billing:8.0.0")
 }

@@ -52,7 +52,8 @@ class PrintBridge(private val act: android.app.Activity) {
 
 class HttpBridge(private val web: WebView) {
 
-    private val pool = Executors.newFixedThreadPool(2)
+    // v4.5: 6 consultas ao mesmo tempo (antes 2: a tela esperava em fila) e a conexao fica aberta para a proxima consulta ao mesmo site
+    private val pool = Executors.newFixedThreadPool(6)
 
     private val allowed = setOf(
         "brapi.dev",
@@ -66,7 +67,11 @@ class HttpBridge(private val web: WebView) {
         "eodhd.com",
         "query1.finance.yahoo.com",
         "query2.finance.yahoo.com",
-        "cotacao.b3.com.br"
+        "cotacao.b3.com.br",
+        "servicodados.ibge.gov.br",
+        // noticias de reserva, quando o Google Noticias nao responde
+        "www.bing.com",
+        "www.infomoney.com.br"
     )
 
     @JavascriptInterface
@@ -86,7 +91,6 @@ class HttpBridge(private val web: WebView) {
                     status = c.responseCode
                     val stream = if (status in 200..299) c.inputStream else c.errorStream
                     body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-                    c.disconnect()
                 }
             } catch (e: Exception) {
                 status = 0
@@ -136,7 +140,6 @@ class HttpBridge(private val web: WebView) {
                     status = c.responseCode
                     val stream = if (status in 200..299) c.inputStream else c.errorStream
                     body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-                    c.disconnect()
                 }
             } catch (e: Exception) {
                 status = 0
@@ -186,7 +189,6 @@ class HttpBridge(private val web: WebView) {
                     status = c.responseCode
                     val stream = if (status in 200..299) c.inputStream else c.errorStream
                     body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-                    c.disconnect()
                 }
             } catch (e: Exception) {
                 status = 0
@@ -228,7 +230,6 @@ class HttpBridge(private val web: WebView) {
                     status = c.responseCode
                     val stream = if (status in 200..299) c.inputStream else c.errorStream
                     body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-                    c.disconnect()
                 }
             } catch (e: Exception) {
                 status = 0

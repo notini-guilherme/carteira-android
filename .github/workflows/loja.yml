@@ -1,0 +1,60 @@
+name: Pacote da Google Play (AAB)
+
+# Gera o arquivo .aab que se envia na Play Console. So roda quando alguem aperta o botao em Actions (nao publica nada sozinho).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Numero da versao
+        run: echo "VERSAO_COD=$((1000 + $(git rev-list --count HEAD)))" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Preparar o Android SDK
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36" "build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Colocar o acesso do Google no app
+        env:
+          GD_SECRET: ${{ secrets.GD_SECRET }}
+        run: python3 tools/embutir_google.py
+
+      - name: Compilar e assinar o pacote da loja
+        env:
+          KS_B64: ${{ secrets.STOX3_KS }}
+          KS_PASS_RAW: ${{ secrets.STOX3_KS_PASS }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS_RAW" ]; then echo "::error::Faltam os segredos STOX3_KS e STOX3_KS_PASS."; exit 1; fi
+          export KS_PASS=$(printf '%s' "$KS_PASS_RAW" | tr -d '[:space:]')
+          echo "::add-mask::$KS_PASS"
+          export STOX3_KS_FILE="$RUNNER_TEMP/loja.jks"
+          printf '%s' "$KS_B64" | tr -d '[:space:]' | base64 -d > "$STOX3_KS_FILE"
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleLoja
+          rm -f "$STOX3_KS_FILE"
+          AAB=app/build/outputs/bundle/loja/app-loja.aab
+          jarsigner -verify "$AAB" | tail -3
+          keytool -printcert -jarfile "$AAB" | grep -E "Owner|SHA256:" | head -2
+
+      - name: Guardar o pacote
+        uses: actions/upload-artifact@v4
+        with:
+          name: STOX3-play-store
+          path: app/build/outputs/bundle/loja/app-loja.aab

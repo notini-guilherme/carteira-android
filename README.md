@@ -12,5 +12,10 @@ App Android do STOX3: abre a carteira de ações, FIIs e cripto dentro de um Web
 Instalar no celular: abra a página de Releases do repositório, baixe `STOX3.apk` e instale
 (o Android pede para permitir "instalar apps desconhecidos" para o navegador ou para o app Arquivos).
 
-A chave de assinatura `app/debug.keystore` é só de teste (mantém a mesma assinatura entre as compilações).
-Para publicar na Google Play será preciso uma chave própria e o pacote `.aab`.
+A chave `app/debug.keystore` é a antiga (pública). O APK sai com a chave própria do STOX3 (segredos `STOX3_KS` e `STOX3_KS_PASS`), com a passagem de uma para a outra.
+
+## Google Play
+
+- `StoreBridge.kt`: assinatura pela Google Play. Só é ligada no pacote da loja (`BuildConfig.PLAY`); no APK do link o app continua completo.
+- `.github/workflows/loja.yml`: gera o pacote `.aab` da loja (Actions › Pacote da Google Play › Run workflow). Não publica nada.
+- `docs/`: política de privacidade, termos e exclusão de dados (rascunho: falta preencher nome e e-mail de contato).

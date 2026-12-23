@@ -38,9 +38,10 @@ object Notify {
     const val CHANNEL = "mercado"
     private const val PREFS = "stox3_nt"
     private const val WORK = "stox3-nt"
-    private const val OPEN_FROM = 10 * 60 + 35
+    // cotacao com ~15 min de atraso: as 10h25 ja chegaram os primeiros negocios; as 18h20 ja chegou o preco final do fechamento
+    private const val OPEN_FROM = 10 * 60 + 25
     private const val OPEN_TO = 12 * 60 + 30
-    private const val CLOSE_FROM = 18 * 60
+    private const val CLOSE_FROM = 18 * 60 + 20
     private const val CLOSE_TO = 21 * 60
     private val SP: TimeZone = TimeZone.getTimeZone("America/Sao_Paulo")
     private val BR = Locale("pt", "BR")
@@ -138,7 +139,7 @@ object Notify {
             when (out) {
                 is Out.Ok -> post(ctx, 3, "Teste: " + out.title, out.body)
                 is Out.Closed -> post(ctx, 3, "STOX3", "Não encontrei cotações para testar.")
-                is Out.NoData -> post(ctx, 3, "STOX3", "Não consegui buscar as cotações agora. Confira a internet e a chave de acesso em Configurações, em Avançado.")
+                is Out.NoData -> post(ctx, 3, "STOX3", "Não consegui buscar as cotações agora. Confira a internet e tente de novo em alguns minutos.")
             }
             return
         }
@@ -166,7 +167,8 @@ object Notify {
                     post(ctx, if (kind == "open") 1 else 2, out.title, out.body)
                     sp.edit().putString("done_" + kind, day).apply()
                 }
-                is Out.Closed -> sp.edit().putString("done_" + kind, day).apply()
+                // na abertura, sem nenhum negocio ainda nao quer dizer feriado: tenta de novo ate 11h15
+                is Out.Closed -> if (!(kind == "open" && mins < 11 * 60 + 15)) sp.edit().putString("done_" + kind, day).apply()
                 is Out.NoData -> { /* tenta de novo no proximo ciclo */ }
             }
         }
@@ -324,7 +326,7 @@ object Notify {
                     if (pay.isNotEmpty()) parts.add("Pagamento previsto hoje: " + pay.joinToString(", "))
                     if (com.isNotEmpty()) parts.add("Data com hoje (último dia para ter direito): " + com.joinToString(", "))
                     if (ex.isNotEmpty()) parts.add("Data ex hoje: " + ex.joinToString(", "))
-                    post(ctx, 8, "Proventos de hoje", parts.joinToString(". ") + ". Confira no extrato da corretora.")
+                    post(ctx, 13, "Proventos de hoje", parts.joinToString(". ") + ". Confira no extrato da corretora.")
                     sp.edit().putString("done_ev", day).apply()
                 }
                 if (res.isNotEmpty()) {
@@ -392,7 +394,7 @@ object Notify {
                         if (todayN >= 2 && bestT != worstT) {
                             sb.append(extremes(bestT, bestP, worstT, worstP))
                         }
-                        sb.append("As cotações chegam com cerca de 30 min de atraso.")
+                        sb.append("As cotações chegam com cerca de 15 min de atraso.")
                         post(ctx, 4, "Carteira " + (if (dp > 0) "em alta: " else "em queda: ") + pct(dp) + " hoje", sb.toString().trim())
                         sp.edit().putString("pd", day + ":" + b).apply()
                         capUse(sp, day)
@@ -400,7 +402,7 @@ object Notify {
                 }
             }
             if (hits.isNotEmpty() && capLeft(sp, day, cap)) {
-                if (hits.size == 1) post(ctx, 5, oneTitle(hits[0], "", " hoje"), oneBody(hits[0], ". Cotação com cerca de 30 min de atraso."))
+                if (hits.size == 1) post(ctx, 5, oneTitle(hits[0], "", " hoje"), oneBody(hits[0], ". Cotação com cerca de 15 min de atraso."))
                 else post(ctx, 5, hits.size.toString() + " ativos da carteira mexendo muito", "Passaram de " + String.format(BR, "%.0f", ad) + "% no dia: " + listText(hits))
                 for (h in hits) sp.edit().putString(h.key, day + ":" + h.band).apply()
                 capUse(sp, day)
@@ -422,7 +424,7 @@ object Notify {
                 if (b > 0) hits.add(Hit(tk, d, "fv_" + tk, b, q.p))
             }
             if (hits.isNotEmpty() && capLeft(sp, day, cap)) {
-                if (hits.size == 1) post(ctx, 6, oneTitle(hits[0], "Favorito ", " hoje"), oneBody(hits[0], ". Cotação com cerca de 30 min de atraso."))
+                if (hits.size == 1) post(ctx, 6, oneTitle(hits[0], "Favorito ", " hoje"), oneBody(hits[0], ". Cotação com cerca de 15 min de atraso."))
                 else post(ctx, 6, hits.size.toString() + " favoritos mexendo muito", "Passaram de " + String.format(BR, "%.0f", fv) + "% no dia: " + listText(hits))
                 for (h in hits) sp.edit().putString(h.key, day + ":" + h.band).apply()
                 capUse(sp, day)
@@ -601,7 +603,7 @@ object Notify {
             sb.append(extremes(bestT, bestP, worstT, worstP))
         }
         if (todayN < arr.length()) sb.append("Contei ").append(todayN).append(" de ").append(arr.length()).append(" ativos. ")
-        if (kind == "open") sb.append("Cotações com atraso de cerca de 30 min.")
+        if (kind == "open") sb.append("Cotações com atraso de cerca de 15 min.")
         return Out.Ok(title, sb.toString().trim())
     }
 
@@ -673,7 +675,41 @@ object Notify {
         }
     }
 
-    private fun fetch(tk: String, key: String): Quote? {
+    /** v4.5: igual ao app. Primeiro o Yahoo (gratis, sem chave, ~15 min de atraso); a brapi so se ele falhar. */
+    private fun fetch(tk: String, key: String): Quote? =
+        (try { fetchYahoo(tk) } catch (e: Exception) { null }) ?: fetchBrapi(tk, key)
+
+    private fun fetchYahoo(tk: String): Quote? {
+        val sym = if (tk.startsWith("^")) tk else "$tk.SA"
+        for (host in arrayOf("query1", "query2")) {
+            val u = URL("https://" + host + ".finance.yahoo.com/v8/finance/chart/" + URLEncoder.encode(sym, "UTF-8") + "?range=1d&interval=1d")
+            val c = u.openConnection() as HttpURLConnection
+            try {
+                c.requestMethod = "GET"
+                c.connectTimeout = 10000
+                c.readTimeout = 15000
+                c.setRequestProperty("Accept", "application/json")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36")
+                val code = c.responseCode
+                if (code == 404) return null
+                if (code !in 200..299) continue
+                val body = c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val m = JSONObject(body).optJSONObject("chart")?.optJSONArray("result")?.optJSONObject(0)?.optJSONObject("meta") ?: continue
+                val p = m.optDouble("regularMarketPrice", 0.0)
+                var prev = m.optDouble("chartPreviousClose", 0.0)
+                if (!(prev > 0)) prev = m.optDouble("previousClose", 0.0)
+                if (!(p > 0) || !(prev > 0)) continue
+                return Quote(p, prev, parseTime(m))
+            } catch (e: Exception) {
+                // tenta o outro endereco
+            } finally {
+                c.disconnect()
+            }
+        }
+        return null
+    }
+
+    private fun fetchBrapi(tk: String, key: String): Quote? {
         val q = if (key.isNotEmpty()) "?token=" + URLEncoder.encode(key, "UTF-8") else ""
         val u = URL("https://brapi.dev/api/quote/" + URLEncoder.encode(tk, "UTF-8") + q)
         val c = u.openConnection() as HttpURLConnection

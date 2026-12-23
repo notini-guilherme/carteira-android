@@ -1,6 +1,6 @@
 {
- "versao": "2026-11-25c",
- "conferido": "2026-11-25",
+ "versao": "2026-12-22a",
+ "conferido": "2026-12-22",
  "nota": "Dicas do STOX3 sobre Imposto de Renda. Leitura do app: confira no programa da Receita e, na dúvida, com um contador.",
  "regras": {
   "2026": {
@@ -17,7 +17,7 @@
    "link": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/marco/rfb-realizara-no-dia-16-03-as-10h-no-auditorio-do-ministerio-da-fazenda-bloco-p-coletiva-de-imprensa-para-anunciar-as-novas-regras-do-irpf-2026/pir-2026-coletiva-de-imprensa.pdf"
   }
  },
- "mudancas": [
+ "mudancas": [{"titulo": "JCP passou a pagar 17,5% na fonte", "texto": "Desde 1º de janeiro de 2026, os juros sobre capital próprio (JCP) têm 17,5% de imposto retido na fonte (antes eram 15%). Já vem descontado. Vale para o que você recebeu em 2026, na declaração de 2027.", "fonte": "Lei Complementar 224/2025", "link": "https://www2.camara.leg.br/legin/fed/lei/1995/lei-9249-26-dezembro-1995-349062-normaatualizada-pl.pdf"}, {"titulo": "Dividendos acima de R$ 50 mil por mês", "texto": "Desde janeiro de 2026, quando a mesma empresa paga mais de R$ 50 mil em dividendos no mês para a mesma pessoa, há retenção de 10% sobre o total. Até esse valor continua isento.", "fonte": "Lei 15.270/2025", "link": "https://www.correio24horas.com.br/economia/quais-as-novas-regras-para-a-cobranca-de-imposto-sobre-lucros-e-dividendos-0326"}, 
   {
    "titulo": "Limite de quem é obrigado subiu",
    "texto": "Na declaração de 2026 (ano-base 2025), é obrigado quem recebeu mais de R$ 35.584 em rendimentos tributáveis. Antes eram R$ 33.888.",

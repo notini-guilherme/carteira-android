@@ -13,6 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Numero da versao
+        run: echo "VERSAO_COD=$((1000 + $(git rev-list --count HEAD)))" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
@@ -23,7 +28,7 @@ jobs:
         run: |
           SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKM" "platforms;android-36" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -75,7 +80,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk STOX3-novo.apk
-          T="STOX3 versao 4.3 (compilacao ${{ github.run_number }})"
+          T="STOX3 versao 4.5 (compilacao ${{ github.run_number }})"
           N="Baixe o arquivo STOX3.apk no celular e instale por cima da versao anterior (os dados ficam)."
           R=${{ github.repository }}
           # o link do APK nunca fica quebrado: sobe o novo com outro nome, apaga o antigo e renomeia (antes a pagina era apagada e recriada)

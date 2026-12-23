@@ -209,6 +209,7 @@ class MainActivity : ComponentActivity() {
         web.addJavascriptInterface(BioBridge(this), "AndroidBio")
         web.addJavascriptInterface(ReaderBridge(this), "AndroidWeb")
         web.addJavascriptInterface(PrintBridge(this), "AndroidPrint")
+        web.addJavascriptInterface(StoreBridge(this), "AndroidStore")
 
         Notify.ensureChannel(this)
         Notify.schedule(this)

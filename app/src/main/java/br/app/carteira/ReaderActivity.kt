@@ -1,6 +1,8 @@
 package br.app.carteira
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.core.view.WindowCompat
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -20,7 +22,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 
 /** v4.0: le a noticia dentro do app (tela propria com Voltar), sem sair para o navegador. */
-class ReaderActivity : Activity() {
+class ReaderActivity : ComponentActivity() {
     private var web: WebView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,7 +31,9 @@ class ReaderActivity : Activity() {
         if (url.isNullOrEmpty()) { finish(); return }
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
-        root.setBackgroundColor(Color.WHITE)
+        root.setBackgroundColor(Color.parseColor("#1E3A8A"))
+        WindowCompat.getInsetsController(window, root).isAppearanceLightStatusBars = false
+        WindowCompat.getInsetsController(window, root).isAppearanceLightNavigationBars = false
         root.fitsSystemWindows = true
         val bar = LinearLayout(this)
         bar.orientation = LinearLayout.HORIZONTAL
@@ -74,13 +78,12 @@ class ReaderActivity : Activity() {
         root.addView(w, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
         web = w
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (w.canGoBack()) w.goBack() else finish()
+            }
+        })
         w.loadUrl(url)
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        val w = web
-        if (w != null && w.canGoBack()) w.goBack() else super.onBackPressed()
     }
 
     override fun onDestroy() {
